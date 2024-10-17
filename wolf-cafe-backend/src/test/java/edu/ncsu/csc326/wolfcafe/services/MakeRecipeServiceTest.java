@@ -1,4 +1,4 @@
-package edu.ncsu.csc326.coffee_maker.services;
+package edu.ncsu.csc326.wolfcafe.services;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -8,21 +8,19 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
-import edu.ncsu.csc326.coffee_maker.entity.Ingredient;
-import edu.ncsu.csc326.coffee_maker.entity.Recipe;
-import edu.ncsu.csc326.coffee_maker.mapper.RecipeMapper;
-import edu.ncsu.csc326.coffee_maker.repositories.IngredientRepository;
-import edu.ncsu.csc326.coffee_maker.repositories.InventoryRepository;
-import edu.ncsu.csc326.coffee_maker.repositories.RecipeRepository;
+import edu.ncsu.csc326.wolfcafe.entity.Ingredient;
+import edu.ncsu.csc326.wolfcafe.entity.Recipe;
+import edu.ncsu.csc326.wolfcafe.mapper.RecipeMapper;
+import edu.ncsu.csc326.wolfcafe.repository.IngredientRepository;
+
+import edu.ncsu.csc326.wolfcafe.repository.RecipeRepository;
+import edu.ncsu.csc326.wolfcafe.service.MakeRecipeService;
 
 @SpringBootTest
 public class MakeRecipeServiceTest {
 
   @Autowired
   private MakeRecipeService makeRecipeService;
-
-  @Autowired
-  private RecipeService recipeService;
 
   @Autowired
   private RecipeRepository recipeRepository;

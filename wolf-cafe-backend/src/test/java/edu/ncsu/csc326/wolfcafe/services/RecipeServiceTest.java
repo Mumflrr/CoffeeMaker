@@ -1,4 +1,4 @@
-package edu.ncsu.csc326.coffee_maker.services;
+package edu.ncsu.csc326.wolfcafe.services;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -8,10 +8,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
-import edu.ncsu.csc326.coffee_maker.dto.RecipeDto;
-import edu.ncsu.csc326.coffee_maker.exception.ResourceNotFoundException;
-import edu.ncsu.csc326.coffee_maker.repositories.IngredientRepository;
-import edu.ncsu.csc326.coffee_maker.repositories.RecipeRepository;
+import edu.ncsu.csc326.wolfcafe.dto.RecipeDto;
+import edu.ncsu.csc326.wolfcafe.exception.ResourceNotFoundException;
+import edu.ncsu.csc326.wolfcafe.repository.IngredientRepository;
+import edu.ncsu.csc326.wolfcafe.repository.RecipeRepository;
+import edu.ncsu.csc326.wolfcafe.service.RecipeService;
 
 @SpringBootTest
 class RecipeServiceTest {

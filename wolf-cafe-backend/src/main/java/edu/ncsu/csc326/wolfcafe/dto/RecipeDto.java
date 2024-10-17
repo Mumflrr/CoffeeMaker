@@ -1,12 +1,10 @@
-package edu.ncsu.csc326.coffee_maker.dto;
+package edu.ncsu.csc326.wolfcafe.dto;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
 import java.util.Set;
-
-import edu.ncsu.csc326.coffee_maker.entity.Ingredient;
 
 /**
  * Used to transfer Recipe data between the client and server. This class will

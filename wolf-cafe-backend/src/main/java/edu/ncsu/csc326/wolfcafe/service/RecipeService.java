@@ -1,9 +1,8 @@
-package edu.ncsu.csc326.coffee_maker.services;
+package edu.ncsu.csc326.wolfcafe.service;
 
 import java.util.List;
 
-import edu.ncsu.csc326.coffee_maker.dto.RecipeDto;
-import edu.ncsu.csc326.coffee_maker.entity.Ingredient;
+import edu.ncsu.csc326.wolfcafe.dto.RecipeDto;
 
 /**
  * Interface defining the recipe behaviors.

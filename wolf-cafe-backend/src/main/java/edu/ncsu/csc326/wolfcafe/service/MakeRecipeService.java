@@ -1,7 +1,6 @@
-package edu.ncsu.csc326.coffee_maker.services;
+package edu.ncsu.csc326.wolfcafe.service;
 
-import edu.ncsu.csc326.coffee_maker.dto.InventoryDto;
-import edu.ncsu.csc326.coffee_maker.dto.RecipeDto;
+import edu.ncsu.csc326.wolfcafe.dto.RecipeDto;
 
 /**
  * Interface defining the make recipe behaviors.

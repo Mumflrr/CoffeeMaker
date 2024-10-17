@@ -1,4 +1,4 @@
-package edu.ncsu.csc326.coffee_maker.controllers;
+package edu.ncsu.csc326.wolfcafe.controller;
 
 import java.util.List;
 import java.util.Optional;
@@ -13,14 +13,14 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import edu.ncsu.csc326.coffee_maker.dto.IngredientDto;
-import edu.ncsu.csc326.coffee_maker.dto.InventoryDto;
-import edu.ncsu.csc326.coffee_maker.dto.RecipeDto;
-import edu.ncsu.csc326.coffee_maker.entity.Ingredient;
-import edu.ncsu.csc326.coffee_maker.repositories.IngredientRepository;
-import edu.ncsu.csc326.coffee_maker.services.InventoryService;
-import edu.ncsu.csc326.coffee_maker.services.MakeRecipeService;
-import edu.ncsu.csc326.coffee_maker.services.RecipeService;
+import edu.ncsu.csc326.wolfcafe.dto.IngredientDto;
+import edu.ncsu.csc326.wolfcafe.dto.InventoryDto;
+import edu.ncsu.csc326.wolfcafe.dto.RecipeDto;
+import edu.ncsu.csc326.wolfcafe.entity.Ingredient;
+import edu.ncsu.csc326.wolfcafe.repository.IngredientRepository;
+import edu.ncsu.csc326.wolfcafe.service.InventoryService;
+import edu.ncsu.csc326.wolfcafe.service.MakeRecipeService;
+import edu.ncsu.csc326.wolfcafe.service.RecipeService;
 
 /**
  * MakeRecipeController provides the endpoint for making a recipe.

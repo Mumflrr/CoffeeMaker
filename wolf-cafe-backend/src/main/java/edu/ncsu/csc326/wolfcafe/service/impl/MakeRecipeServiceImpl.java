@@ -1,20 +1,16 @@
-package edu.ncsu.csc326.coffee_maker.services.impl;
+package edu.ncsu.csc326.wolfcafe.service.impl;
 
-import java.util.List;
 import java.util.stream.Collectors;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import edu.ncsu.csc326.coffee_maker.dto.RecipeDto;
-import edu.ncsu.csc326.coffee_maker.entity.Ingredient;
-import edu.ncsu.csc326.coffee_maker.exception.ResourceNotFoundException;
-import edu.ncsu.csc326.coffee_maker.repositories.IngredientRepository;
-import edu.ncsu.csc326.coffee_maker.repositories.InventoryRepository;
-import edu.ncsu.csc326.coffee_maker.repositories.RecipeRepository;
-import edu.ncsu.csc326.coffee_maker.services.MakeRecipeService;
-import edu.ncsu.csc326.coffee_maker.services.RecipeService;
+import edu.ncsu.csc326.wolfcafe.dto.RecipeDto;
+import edu.ncsu.csc326.wolfcafe.entity.Ingredient;
+import edu.ncsu.csc326.wolfcafe.exception.ResourceNotFoundException;
+import edu.ncsu.csc326.wolfcafe.repository.IngredientRepository;
+import edu.ncsu.csc326.wolfcafe.service.MakeRecipeService;
 
 /**
  * Implementation of the MakeRecipeService interface.

@@ -1,4 +1,4 @@
-package edu.ncsu.csc326.coffee_maker.controllers;
+package edu.ncsu.csc326.wolfcafe.controller;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -16,17 +16,17 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
-import edu.ncsu.csc326.coffee_maker.TestUtils;
-import edu.ncsu.csc326.coffee_maker.dto.InventoryDto;
-import edu.ncsu.csc326.coffee_maker.dto.RecipeDto;
-import edu.ncsu.csc326.coffee_maker.entity.Ingredient;
-import edu.ncsu.csc326.coffee_maker.entity.Recipe;
-import edu.ncsu.csc326.coffee_maker.mapper.RecipeMapper;
-import edu.ncsu.csc326.coffee_maker.repositories.IngredientRepository;
-import edu.ncsu.csc326.coffee_maker.repositories.RecipeRepository;
+import edu.ncsu.csc326.wolfcafe.TestUtils;
+import edu.ncsu.csc326.wolfcafe.dto.RecipeDto;
+import edu.ncsu.csc326.wolfcafe.entity.Ingredient;
+import edu.ncsu.csc326.wolfcafe.entity.Recipe;
+import edu.ncsu.csc326.wolfcafe.mapper.RecipeMapper;
+import edu.ncsu.csc326.wolfcafe.repository.IngredientRepository;
+import edu.ncsu.csc326.wolfcafe.repository.RecipeRepository;
 
 /**
  * Tests the recipe controller
@@ -68,6 +68,7 @@ public class RecipeControllerTest {
      */
     @Test
     @Transactional
+    @WithMockUser(username = "admin", roles = "ADMIN")
     public void testCreateRecipe () throws Exception {
         final RecipeDto recipeDto = new RecipeDto( 0L, "Mocha", 200 );
 
@@ -84,6 +85,7 @@ public class RecipeControllerTest {
 
     @Test
     @Transactional
+    @WithMockUser(username = "admin", roles = "ADMIN")
     public void testCreateRecipeWithInvalidPrice () throws Exception {
         final RecipeDto recipeDto = new RecipeDto( 0L, "Mocha", -200 );
 
@@ -94,6 +96,7 @@ public class RecipeControllerTest {
 
     @Test
     @Transactional
+    @WithMockUser(username = "admin", roles = "ADMIN")
     public void testCreateRecipeThatAlreadyExists () throws Exception {
         final RecipeDto recipeDto = new RecipeDto( 0L, "Mocha", 200 );
 
@@ -112,6 +115,7 @@ public class RecipeControllerTest {
      */
     @Test
     @Transactional
+    @WithMockUser(username = "admin", roles = "ADMIN")
     public void testGetRecipes () throws Exception {
         final RecipeDto recipeDto = new RecipeDto( 0L, "Mocha", 200 );
 
@@ -132,6 +136,7 @@ public class RecipeControllerTest {
     }
     
     @Test
+    @WithMockUser(username = "admin", roles = "ADMIN")
     public void testUpdateRecipe() throws Exception {
         final RecipeDto recipeDto = new RecipeDto( 0L, "Mocha", 200 );
 
@@ -151,6 +156,7 @@ public class RecipeControllerTest {
     }
 
     @Test
+    @WithMockUser(username = "admin", roles = "ADMIN")
     public void testUpdateRecipeWithInvalidPrice() throws Exception {
         final RecipeDto recipeDto = new RecipeDto( 0L, "Mocha", 200 );
 
@@ -169,6 +175,7 @@ public class RecipeControllerTest {
     }
 
     @Test
+    @WithMockUser(username = "admin", roles = "ADMIN")
     public void testUpdateRecipeWithIngredientWithNegativeAmount() throws Exception {
         final RecipeDto recipeDto = new RecipeDto( 0L, "Mocha", 200 );
 
@@ -195,6 +202,7 @@ public class RecipeControllerTest {
     }
 
     @Test
+    @WithMockUser(username = "admin", roles = "ADMIN")
     public void testUpdateRecipeThatDoesNotExist() throws Exception {
         final RecipeDto recipeDto = new RecipeDto( 0L, "Mocha", 200 );
 
@@ -211,6 +219,7 @@ public class RecipeControllerTest {
      */
     @Test
     // @Transactional
+    @WithMockUser(username = "admin", roles = "ADMIN")
     public void testDeleteRecipe () throws Exception {
         final RecipeDto recipeDto = new RecipeDto( 0L, "Mocha", 200 );
 

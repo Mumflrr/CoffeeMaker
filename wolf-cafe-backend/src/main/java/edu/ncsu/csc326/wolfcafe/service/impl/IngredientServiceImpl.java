@@ -1,4 +1,4 @@
-package edu.ncsu.csc326.coffee_maker.services.impl;
+package edu.ncsu.csc326.wolfcafe.service.impl;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -8,13 +8,13 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import edu.ncsu.csc326.coffee_maker.dto.IngredientDto;
-import edu.ncsu.csc326.coffee_maker.entity.Ingredient;
-import edu.ncsu.csc326.coffee_maker.exception.DuplicateResourceException;
-import edu.ncsu.csc326.coffee_maker.exception.ResourceNotFoundException;
-import edu.ncsu.csc326.coffee_maker.mapper.IngredientMapper;
-import edu.ncsu.csc326.coffee_maker.repositories.IngredientRepository;
-import edu.ncsu.csc326.coffee_maker.services.IngredientService;
+import edu.ncsu.csc326.wolfcafe.dto.IngredientDto;
+import edu.ncsu.csc326.wolfcafe.entity.Ingredient;
+import edu.ncsu.csc326.wolfcafe.exception.DuplicateResourceException;
+import edu.ncsu.csc326.wolfcafe.exception.ResourceNotFoundException;
+import edu.ncsu.csc326.wolfcafe.mapper.IngredientMapper;
+import edu.ncsu.csc326.wolfcafe.repository.IngredientRepository;
+import edu.ncsu.csc326.wolfcafe.service.IngredientService;
 
 @Service
 public class IngredientServiceImpl implements IngredientService {

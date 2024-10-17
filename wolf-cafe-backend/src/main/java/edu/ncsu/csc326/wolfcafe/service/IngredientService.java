@@ -1,8 +1,8 @@
-package edu.ncsu.csc326.coffee_maker.services;
+package edu.ncsu.csc326.wolfcafe.service;
 
 import java.util.List;
 
-import edu.ncsu.csc326.coffee_maker.dto.IngredientDto;
+import edu.ncsu.csc326.wolfcafe.dto.IngredientDto;
 
 public interface IngredientService {
 

@@ -1,4 +1,4 @@
-package edu.ncsu.csc326.coffee_maker.dto;
+package edu.ncsu.csc326.wolfcafe.dto;
 
 import java.util.Map;
 

@@ -1,4 +1,4 @@
-package edu.ncsu.csc326.coffee_maker.repositories;
+package edu.ncsu.csc326.wolfcafe.repositories;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -10,8 +10,10 @@ import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabas
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 
-import edu.ncsu.csc326.coffee_maker.entity.Ingredient;
-import edu.ncsu.csc326.coffee_maker.entity.Inventory;
+import edu.ncsu.csc326.wolfcafe.entity.Ingredient;
+import edu.ncsu.csc326.wolfcafe.entity.Inventory;
+import edu.ncsu.csc326.wolfcafe.repository.IngredientRepository;
+import edu.ncsu.csc326.wolfcafe.repository.InventoryRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.Query;
 

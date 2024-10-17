@@ -1,4 +1,4 @@
-package edu.ncsu.csc326.coffee_maker.controllers;
+package edu.ncsu.csc326.wolfcafe.controller;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -6,29 +6,25 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mock;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
-import edu.ncsu.csc326.coffee_maker.TestUtils;
-import edu.ncsu.csc326.coffee_maker.dto.IngredientDto;
-import edu.ncsu.csc326.coffee_maker.dto.RecipeDto;
-import edu.ncsu.csc326.coffee_maker.mapper.IngredientMapper;
-import edu.ncsu.csc326.coffee_maker.mapper.RecipeMapper;
-import edu.ncsu.csc326.coffee_maker.repositories.IngredientRepository;
-import edu.ncsu.csc326.coffee_maker.repositories.InventoryRepository;
-import edu.ncsu.csc326.coffee_maker.repositories.RecipeRepository;
-import edu.ncsu.csc326.coffee_maker.services.RecipeService;
+import edu.ncsu.csc326.wolfcafe.dto.IngredientDto;
+import edu.ncsu.csc326.wolfcafe.dto.RecipeDto;
+import edu.ncsu.csc326.wolfcafe.mapper.IngredientMapper;
+import edu.ncsu.csc326.wolfcafe.mapper.RecipeMapper;
+import edu.ncsu.csc326.wolfcafe.repository.IngredientRepository;
+import edu.ncsu.csc326.wolfcafe.repository.InventoryRepository;
+import edu.ncsu.csc326.wolfcafe.repository.RecipeRepository;
+import edu.ncsu.csc326.wolfcafe.service.RecipeService;
 
 @SpringBootTest
 @AutoConfigureMockMvc
 public class MakeRecipeControllerTest {
-
-  @Autowired
-  private MakeRecipeController makeRecipeController;
 
   @Autowired
   private RecipeService recipeService;
@@ -52,7 +48,9 @@ public class MakeRecipeControllerTest {
     ingredientRepository.deleteAll();
   }
 
+
   @Test
+  @WithMockUser(username = "admin", roles = "ADMIN")
   public void testMakeRecipe() throws Exception {
     IngredientDto ingredientDto = new IngredientDto("Coffee", 100);
     ingredientRepository.save(IngredientMapper.mapToIngredient(ingredientDto));
@@ -68,6 +66,7 @@ public class MakeRecipeControllerTest {
   }
 
   @Test
+  @WithMockUser(username = "admin", roles = "ADMIN")
   public void testMakeRecipeNotFound() throws Exception {
     mockMvc.perform(post("/api/makerecipe/MakeRecipeTest")
         .contentType(MediaType.APPLICATION_JSON)
@@ -76,6 +75,7 @@ public class MakeRecipeControllerTest {
   }
 
   @Test
+  @WithMockUser(username = "admin", roles = "ADMIN")
   public void testMakeRecipeNotEnoughPaid() throws Exception {
     IngredientDto ingredientDto = new IngredientDto("Coffee", 100);
     ingredientRepository.save(IngredientMapper.mapToIngredient(ingredientDto));
@@ -91,6 +91,7 @@ public class MakeRecipeControllerTest {
   }
 
   @Test
+  @WithMockUser(username = "admin", roles = "ADMIN")
   public void testMakeRecipeNotEnoughIngredients() throws Exception {
     IngredientDto ingredientDto = new IngredientDto("Coffee", 0);
     ingredientRepository.save(IngredientMapper.mapToIngredient(ingredientDto));

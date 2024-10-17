@@ -1,6 +1,6 @@
-package edu.ncsu.csc326.coffee_maker.services;
+package edu.ncsu.csc326.wolfcafe.service;
 
-import edu.ncsu.csc326.coffee_maker.dto.InventoryDto;
+import edu.ncsu.csc326.wolfcafe.dto.InventoryDto;
 
 /**
  * Interface defining the inventory behaviors.

@@ -1,7 +1,7 @@
 /**
  * 
  */
-package edu.ncsu.csc326.coffee_maker.controllers;
+package edu.ncsu.csc326.wolfcafe.controller;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -15,13 +15,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
-import edu.ncsu.csc326.coffee_maker.TestUtils;
-import edu.ncsu.csc326.coffee_maker.dto.InventoryDto;
-import edu.ncsu.csc326.coffee_maker.entity.Ingredient;
-import edu.ncsu.csc326.coffee_maker.repositories.IngredientRepository;
+import edu.ncsu.csc326.wolfcafe.TestUtils;
+import edu.ncsu.csc326.wolfcafe.dto.InventoryDto;
+import edu.ncsu.csc326.wolfcafe.entity.Ingredient;
+import edu.ncsu.csc326.wolfcafe.repository.IngredientRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.Query;
 
@@ -62,6 +63,7 @@ public class InventoryControllerTest {
 	 */
 	@Test
 	@Transactional
+	@WithMockUser(username = "admin", roles = "ADMIN")
 	public void testGetInventory() throws Exception {
 		Ingredient water = new Ingredient("water", 6);
 		Ingredient seaSalt = new Ingredient("sea salt", 9);
@@ -89,6 +91,7 @@ public class InventoryControllerTest {
 	 */
 	@Test
 	@Transactional
+	@WithMockUser(username = "admin", roles = "ADMIN")
 	public void testUpdateInventory() throws Exception {
 		Ingredient water = new Ingredient("water", 6);
 		Ingredient seaSalt = new Ingredient("sea salt", 9);

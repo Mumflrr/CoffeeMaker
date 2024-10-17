@@ -1,4 +1,4 @@
-package edu.ncsu.csc326.coffee_maker.entity;
+package edu.ncsu.csc326.wolfcafe.entity;
 
 import java.util.ArrayList;
 import java.util.List;

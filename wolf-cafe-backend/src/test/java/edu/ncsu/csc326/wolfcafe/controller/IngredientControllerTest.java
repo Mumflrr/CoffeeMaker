@@ -1,4 +1,4 @@
-package edu.ncsu.csc326.coffee_maker.controllers;
+package edu.ncsu.csc326.wolfcafe.controller;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -7,20 +7,20 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import org.aspectj.lang.annotation.Before;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
-import edu.ncsu.csc326.coffee_maker.TestUtils;
-import edu.ncsu.csc326.coffee_maker.dto.IngredientDto;
-import edu.ncsu.csc326.coffee_maker.mapper.IngredientMapper;
-import edu.ncsu.csc326.coffee_maker.repositories.IngredientRepository;
+import edu.ncsu.csc326.wolfcafe.TestUtils;
+import edu.ncsu.csc326.wolfcafe.dto.IngredientDto;
+import edu.ncsu.csc326.wolfcafe.mapper.IngredientMapper;
+import edu.ncsu.csc326.wolfcafe.repository.IngredientRepository;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -41,6 +41,7 @@ public class IngredientControllerTest {
     
     @Test
     @Transactional
+    @WithMockUser(username = "admin", roles = "ADMIN")
     void testCreateIngredient () throws Exception {
         final IngredientDto ingredient1 = new IngredientDto( "Coffee", 5 );
 
@@ -52,6 +53,7 @@ public class IngredientControllerTest {
 
     @Test
     @Transactional
+    @WithMockUser(username = "admin", roles = "ADMIN")
     void testCreateIngredientWithInvalidAmount () throws Exception {
         final IngredientDto ingredient1 = new IngredientDto( "Coffee", -5 );
 
@@ -62,6 +64,7 @@ public class IngredientControllerTest {
 
     @Test
     @Transactional
+    @WithMockUser(username = "admin", roles = "ADMIN")
     void testCreatingDuplicateIngredient () throws Exception {
         final IngredientDto ingredient1 = new IngredientDto( "Coffee", 5 );
 
@@ -77,6 +80,7 @@ public class IngredientControllerTest {
 
     @Test
     @Transactional
+    @WithMockUser(username = "admin", roles = "ADMIN")
     void testUpdateIngredient () throws Exception {
         final IngredientDto ingredient1 = new IngredientDto( "Coffee", 5 );
 
@@ -92,6 +96,7 @@ public class IngredientControllerTest {
 
     @Test
     @Transactional
+    @WithMockUser(username = "admin", roles = "ADMIN")
     void testUpdateIngredientWithInvalidAmount () throws Exception {
         final IngredientDto ingredient1 = new IngredientDto( "Coffee", 5 );
 
@@ -106,6 +111,7 @@ public class IngredientControllerTest {
 
     @Test
     @Transactional
+    @WithMockUser(username = "admin", roles = "ADMIN")
     void testUpdateNonExistingIngredient () throws Exception {
         final IngredientDto updatedIngredient = new IngredientDto( "Coffee", 10 );
 
@@ -116,6 +122,7 @@ public class IngredientControllerTest {
 
     @Test
     @Transactional
+    @WithMockUser(username = "admin", roles = "ADMIN")
     void testUpdateMultipleIngredients () throws Exception {
         final IngredientDto ingredient1 = new IngredientDto( "Coffee", 5 );
         final IngredientDto ingredient2 = new IngredientDto( "Milk", 10 );
@@ -135,6 +142,7 @@ public class IngredientControllerTest {
 
     @Test
     @Transactional
+    @WithMockUser(username = "admin", roles = "ADMIN")
     void testUpdateMultipleIngredientsWithInvalidAmount () throws Exception {
         final IngredientDto ingredient1 = new IngredientDto( "Coffee", 5 );
         final IngredientDto ingredient2 = new IngredientDto( "Milk", 10 );
@@ -152,9 +160,9 @@ public class IngredientControllerTest {
 
     @Test
     @Transactional
+    @WithMockUser(username = "admin", roles = "ADMIN")
     void testUpdateMultipleIngredientsWithNonExistingIngredient () throws Exception {
         final IngredientDto ingredient1 = new IngredientDto( "Coffee", 5 );
-        final IngredientDto ingredient2 = new IngredientDto( "Milk", 10 );
 
         ingredientRepository.save( IngredientMapper.mapToIngredient(ingredient1) );
 
@@ -168,6 +176,7 @@ public class IngredientControllerTest {
 
     @Test
     @Transactional
+    @WithMockUser(username = "admin", roles = "ADMIN")
     void testGetIngredients () throws Exception {
         final IngredientDto ingredient1 = new IngredientDto( "Coffee", 5 );
         final IngredientDto ingredient2 = new IngredientDto( "Milk", 10 );
@@ -182,6 +191,7 @@ public class IngredientControllerTest {
 
     @Test
     @Transactional
+    @WithMockUser(username = "admin", roles = "ADMIN")
     void testDeleteIngredient () throws Exception {
         final IngredientDto ingredient1 = new IngredientDto( "Coffee", 5 );
 
@@ -195,6 +205,7 @@ public class IngredientControllerTest {
 
     @Test
     @Transactional
+    @WithMockUser(username = "admin", roles = "ADMIN")
     void testDeleteNonExistingIngredient () throws Exception {
         mvc.perform( delete( "/api/ingredients/Coffee" ).accept( MediaType.APPLICATION_JSON ) ).andExpect( status().isNotFound() );
     }
