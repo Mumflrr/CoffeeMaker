@@ -6,7 +6,14 @@ import ListItemsComponent from './components/ListItemsComponent'
 import ItemComponent from './components/ItemComponent'
 import RegisterComponent from './components/RegisterComponent'
 import LoginComponent from './components/LoginComponent'
+import ListRecipesComponent from './components/LoginComponent'
+import NewRecipe from './components/LoginComponent'
+import NewInventory from './components/LoginComponent'
+import NewInventory from './components/NewInventoryComponent'
+import NewRecipe from './components/NewRecipeComponent'
+import ListRecipesComponent from './components/ListRecipesComponent'
 import { isUserLoggedIn } from './services/AuthService'
+
 
 function App() {
 
@@ -29,6 +36,9 @@ function App() {
 		<Route path='/items' element={<AuthenticatedRoute><ListItemsComponent /></AuthenticatedRoute>}></Route>
 		<Route path='/add-item' element={<AuthenticatedRoute><ItemComponent /></AuthenticatedRoute>}></Route>
 		<Route path='/update-item/:id' element={<AuthenticatedRoute><ItemComponent /></AuthenticatedRoute>}></Route>
+		<Route path='/makerecipes' element = { <AuthenticatedRoute><ListRecipesComponent /></AuthenticatedRoute> }></Route>
+		<Route path='/recipes' element = { <AuthenticatedRoute><NewRecipe /></AuthenticatedRoute> }></Route>
+		<Route path='/inventory' element = { <AuthenticatedRoute><NewInventory /></AuthenticatedRoute> }></Route>
 	  </Routes>
 	  <FooterComponent />
 	  </BrowserRouter>
