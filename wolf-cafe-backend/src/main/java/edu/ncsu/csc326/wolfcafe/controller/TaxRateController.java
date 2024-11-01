@@ -1,0 +1,50 @@
+package edu.ncsu.csc326.wolfcafe.controller;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import edu.ncsu.csc326.wolfcafe.dto.TaxRateDto;
+import edu.ncsu.csc326.wolfcafe.service.TaxService;
+
+/**
+ * Controller for TaxRate.
+ */
+@CrossOrigin ( "*" )
+@RestController
+@RequestMapping ( "/api/tax" )
+public class TaxRateController {
+
+    @Autowired
+    private TaxService taxService;
+
+    @PostMapping("/")
+    public ResponseEntity<TaxRateDto> setTaxRate(@RequestBody TaxRateDto taxRateDto) {
+        try {
+            TaxRateDto savedRate = taxService.setTaxRate(taxRateDto);
+            return ResponseEntity.ok(savedRate);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().build();
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().build();
+        }
+    }
+
+    @GetMapping("/current")
+    public ResponseEntity<Double> getCurrentTaxRate() {
+        try {
+            double currentRate = taxService.getCurrentTaxRate();
+            return ResponseEntity.ok(currentRate);
+        } catch (RuntimeException e) {
+            return ResponseEntity.notFound().build();
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().build();
+        }
+    }
+    
+}
