@@ -2,6 +2,7 @@ package edu.ncsu.csc326.wolfcafe.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -23,6 +24,13 @@ public class TaxRateController {
     @Autowired
     private TaxService taxService;
 
+
+    /**
+     * Sets the tax rate if the user is an admin role
+     * @param taxRateDto the new TaxRateDto
+     * @return ResponseEntity
+     */
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/")
     public ResponseEntity<TaxRateDto> setTaxRate(@RequestBody TaxRateDto taxRateDto) {
         try {
@@ -35,6 +43,11 @@ public class TaxRateController {
         }
     }
 
+    /**
+     * Gets the current active tax rate
+     * @return the current tax rate
+     */
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/current")
     public ResponseEntity<Double> getCurrentTaxRate() {
         try {
