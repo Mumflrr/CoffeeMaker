@@ -13,12 +13,12 @@ public class TaxRateMapper {
      * @param taxRate TaxRate to convert
      * @return TaxRateDto
      */
-    public TaxRateDto mapToTaxRateDto(TaxRate taxRate ){
+    public static TaxRateDto mapToTaxRateDto(TaxRate taxRate ){
         return new TaxRateDto(taxRate.getId(), taxRate.getRate(), taxRate.isActive());
         
     }
 
-    public TaxRate mapToTaxRate(TaxRateDto taxRateDto){
+    public static TaxRate mapToTaxRate(TaxRateDto taxRateDto){
         return new TaxRate(taxRateDto.getId(), taxRateDto.getRate(), taxRateDto.isActive());
 
     }

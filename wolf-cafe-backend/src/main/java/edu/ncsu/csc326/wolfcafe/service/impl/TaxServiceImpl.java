@@ -1,7 +1,7 @@
 package edu.ncsu.csc326.wolfcafe.service.impl;
 
 
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import edu.ncsu.csc326.wolfcafe.dto.TaxRateDto;
@@ -10,13 +10,13 @@ import edu.ncsu.csc326.wolfcafe.exception.ResourceNotFoundException;
 import edu.ncsu.csc326.wolfcafe.mapper.TaxRateMapper;
 import edu.ncsu.csc326.wolfcafe.repository.TaxRateRepository;
 import edu.ncsu.csc326.wolfcafe.service.TaxService;
+import lombok.AllArgsConstructor;
 
-public class TaxServiceImpl implements TaxService{
+@Service
+@AllArgsConstructor
+public class TaxServiceImpl implements TaxService {
 
-    @Autowired
     private TaxRateRepository taxRateRepository;
-    @Autowired
-    private TaxRateMapper taxRateMapper;
 
     @Override
     public TaxRateDto setTaxRate(TaxRateDto taxRateDto) {
@@ -34,7 +34,7 @@ public class TaxServiceImpl implements TaxService{
         taxRate.setActive(true);
         
         TaxRate savedTaxRate = taxRateRepository.save(taxRate);
-        return taxRateMapper.mapToTaxRateDto(savedTaxRate);
+        return TaxRateMapper.mapToTaxRateDto(savedTaxRate);
     }
 
     @Override

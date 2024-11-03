@@ -11,17 +11,19 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import edu.ncsu.csc326.wolfcafe.dto.TaxRateDto;
+import edu.ncsu.csc326.wolfcafe.exception.ResourceNotFoundException;
 import edu.ncsu.csc326.wolfcafe.service.TaxService;
+import lombok.AllArgsConstructor;
 
 /**
  * Controller for TaxRate.
  */
 @CrossOrigin ( "*" )
 @RestController
+@AllArgsConstructor
 @RequestMapping ( "/api/tax" )
 public class TaxRateController {
 
-    @Autowired
     private TaxService taxService;
 
 
@@ -31,7 +33,7 @@ public class TaxRateController {
      * @return ResponseEntity
      */
     @PreAuthorize("hasRole('ADMIN')")
-    @PostMapping("/")
+    @PostMapping("/set")
     public ResponseEntity<TaxRateDto> setTaxRate(@RequestBody TaxRateDto taxRateDto) {
         try {
             TaxRateDto savedRate = taxService.setTaxRate(taxRateDto);
@@ -53,7 +55,7 @@ public class TaxRateController {
         try {
             double currentRate = taxService.getCurrentTaxRate();
             return ResponseEntity.ok(currentRate);
-        } catch (RuntimeException e) {
+        } catch (ResourceNotFoundException e) {
             return ResponseEntity.notFound().build();
         } catch (Exception e) {
             return ResponseEntity.internalServerError().build();
