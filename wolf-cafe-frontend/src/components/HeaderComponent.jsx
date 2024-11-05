@@ -1,36 +1,122 @@
-import React from 'react'
-import { NavLink } from 'react-router-dom'
-import { useNavigate } from 'react-router-dom'
-import { isUserLoggedIn, logout, getLoggedInRole } from '../services/AuthService'
+import React, { useState } from 'react';
+import { NavLink } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { isUserLoggedIn, logout, getLoggedInRole } from '../services/AuthService';
+import { useCart } from './CartContext';
+import { makeRecipe } from '../services/MakeRecipeService';
 
 const HeaderComponent = () => {
-  const isAuth = isUserLoggedIn()
-  const navigator = useNavigate()
-  const role = getLoggedInRole()
+  const isAuth = isUserLoggedIn();
+  const navigator = useNavigate();
+  const role = getLoggedInRole();
+  const { cart, isCartOpen, setIsCartOpen, removeFromCart, clearCart, getTotalAmount } = useCart();
+  const [paymentAmount, setPaymentAmount] = useState(0);
+  const [message, setMessage] = useState('');
+  const [isProcessing, setIsProcessing] = useState(false);
 
   function handleLogout() {
-    logout()
-    navigator('/login')
+    logout();
+    navigator('/login');
   }
 
-  const renderRoleBasedNav = () => {
+  const handlePayment = async () => {
+    setIsProcessing(true);
+    try {
+      const response = await makeRecipe(
+        cart.map(item => item.name), 
+        paymentAmount
+      );
+      setMessage(`Payment successful! Your change is $${response.data.toFixed(2)}`);
+      clearCart();
+      setTimeout(() => setIsCartOpen(false), 2000);
+    } catch (error) {
+      setMessage(`Error: ${error.response?.data || 'Something went wrong'}`);
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const renderCartModal = () => {
+    if (!isCartOpen) return null;
+
+    const totalAmount = getTotalAmount();
+
+    return (
+      <div className="modal d-block" tabIndex="-1" style={{backgroundColor: 'rgba(0,0,0,0.5)'}}>
+        <div className="modal-dialog modal-dialog-centered">
+          <div className="modal-content">
+            <div className="modal-header">
+              <h5 className="modal-title">Your Cart</h5>
+              <button type="button" className="btn-close" onClick={() => setIsCartOpen(false)}></button>
+            </div>
+            <div className="modal-body">
+              {cart.length === 0 ? (
+                <p>Your cart is empty</p>
+              ) : (
+                <>
+                  {cart.map((item, index) => (
+                    <div key={index} className="d-flex justify-content-between align-items-center mb-2">
+                      <span>{item.name} - ${item.price.toFixed(2)}</span>
+                      <button 
+                        className="btn btn-sm btn-danger"
+                        onClick={() => removeFromCart(item.id)}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ))}
+                  <hr />
+                  <p className="fw-bold">Total: ${totalAmount.toFixed(2)}</p>
+                  <div className="input-group mb-3">
+                    <span className="input-group-text">Payment amount: $</span>
+                    <input
+                      type="number"
+                      value={paymentAmount}
+                      onChange={(e) => setPaymentAmount(parseFloat(e.target.value))}
+                      className="form-control"
+                      step="0.01"
+                      min={totalAmount}
+                    />
+                  </div>
+                  <button
+                    onClick={handlePayment}
+                    disabled={isProcessing || paymentAmount < totalAmount}
+                    className="btn btn-primary w-100"
+                  >
+                    {isProcessing ? 'Processing...' : 'Pay'}
+                  </button>
+                  {message && (
+                    <div className={`alert mt-3 ${message.includes('successful') ? 'alert-success' : 'alert-danger'}`}>
+                      {message}
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  const roleBasedNav = () => {
     switch(role) {
       case 'ROLE_ADMIN':
         return (
           <ul className='navbar-nav'>
             <li className='nav-item'>
-              <NavLink to='/items' className='nav-link'>Order Items</NavLink>
+              <NavLink to='/makerecipes' className='nav-link'>Order Items</NavLink>
             </li>
             <li className='nav-item'>
-              <NavLink to='/dashboard' className='nav-link'>Admin Dashboard</NavLink>
+              <NavLink to='/recipes' className='nav-link'>Admin Dashboard</NavLink>
             </li>
           </ul>
-        )
+        );
       case 'ROLE_STAFF':
         return (
           <ul className='navbar-nav'>
             <li className='nav-item'>
-              <NavLink to='/items' className='nav-link'>Order Items</NavLink>
+              <NavLink to='/makerecipes' className='nav-link'>Order Items</NavLink>
             </li>
             <li className='nav-item'>
               <NavLink to='/' className='nav-link'>FullFill Orders</NavLink>
@@ -38,26 +124,26 @@ const HeaderComponent = () => {
             <li className='nav-item'>
               <NavLink to='/recipes' className='nav-link'>Recipe Management</NavLink>
             </li>
-			<li className='nav-item'>
-			  <NavLink to='/inventory' className='nav-link'>Inventory Management</NavLink>
-			</li>
+            <li className='nav-item'>
+              <NavLink to='/inventory' className='nav-link'>Inventory Management</NavLink>
+            </li>
           </ul>
-        )
+        );
       case 'ROLE_CUSTOMER':
         return (
           <ul className='navbar-nav'>
             <li className='nav-item'>
-              <NavLink to='/items' className='nav-link'>Order Items</NavLink>
+              <NavLink to='/makerecipes' className='nav-link'>Order Items</NavLink>
             </li>
             <li className='nav-item'>
               <NavLink to='/' className='nav-link'>My Orders</NavLink>
             </li>
           </ul>
-        )
+        );
       default:
-        return null
+        return null;
     }
-  }
+  };
 
   return (
     <div>
@@ -70,7 +156,7 @@ const HeaderComponent = () => {
           </div>
           <div className='collapse navbar-collapse'>
             <p className='text-light me-3'></p>
-            {isAuth && renderRoleBasedNav()}
+            {isAuth && roleBasedNav()}
           </div>
           <ul className='navbar-nav'>
             {!isAuth && (
@@ -84,15 +170,31 @@ const HeaderComponent = () => {
               </>
             )}
             {isAuth && (
-              <li className='nav-item'>
-                <NavLink to='/login' className='nav-link' onClick={handleLogout}>Logout</NavLink>
-              </li>
+              <>
+                <li className='nav-item'>
+                  <button 
+                    className='nav-link btn btn-link position-relative'
+                    onClick={() => setIsCartOpen(true)}
+                  >
+                    <p>Cart</p>
+                    {cart.length > 0 && (
+                      <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                        {cart.length}
+                      </span>
+                    )}
+                  </button>
+                </li>
+                <li className='nav-item'>
+                  <NavLink to='/login' className='nav-link' onClick={handleLogout}>Logout</NavLink>
+                </li>
+              </>
             )}
           </ul>
         </nav>
       </header>
+      {renderCartModal()}
     </div>
-  )
-}
+  );
+};
 
-export default HeaderComponent
+export default HeaderComponent;
