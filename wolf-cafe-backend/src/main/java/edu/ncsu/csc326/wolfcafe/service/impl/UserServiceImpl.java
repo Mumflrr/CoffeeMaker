@@ -10,6 +10,7 @@ import edu.ncsu.csc326.wolfcafe.dto.UserDto;
 import edu.ncsu.csc326.wolfcafe.entity.Role;
 import edu.ncsu.csc326.wolfcafe.entity.User;
 import edu.ncsu.csc326.wolfcafe.exception.ResourceNotFoundException;
+import edu.ncsu.csc326.wolfcafe.mapper.UserMapper;
 import edu.ncsu.csc326.wolfcafe.repository.UserRepository;
 import edu.ncsu.csc326.wolfcafe.service.UserService;
 
@@ -45,7 +46,7 @@ public class UserServiceImpl implements UserService {
     public UserDto getUserById ( final Long id ) {
         final User user = userRepository.findById( id )
                 .orElseThrow( () -> new ResourceNotFoundException( "User not found with id: " + id ) );
-        return convertToDto( user );
+        return UserMapper.mapToUserDto( user );
     }
 
     /**
@@ -61,7 +62,7 @@ public class UserServiceImpl implements UserService {
     public UserDto getUserByUsername ( final String username ) {
         final User user = userRepository.findByUsername( username )
                 .orElseThrow( () -> new ResourceNotFoundException( "User not found with username: " + username ) );
-        return convertToDto( user );
+        return UserMapper.mapToUserDto( user );
     }
 
     /**
@@ -85,7 +86,7 @@ public class UserServiceImpl implements UserService {
         user.setUsername( userDto.getUsername() );
 
         final User updatedUser = userRepository.save( user );
-        return convertToDto( updatedUser );
+        return UserMapper.mapToUserDto( updatedUser );
     }
 
     /**
@@ -106,22 +107,7 @@ public class UserServiceImpl implements UserService {
 
         user.setRoles( roles );
         final User updatedUser = userRepository.save( user );
-        return convertToDto( updatedUser );
+        return UserMapper.mapToUserDto( updatedUser );
     }
 
-    /**
-     * Converts a User entity to a UserDto.
-     *
-     * @param user
-     *            The User entity to convert
-     * @return UserDto containing user information
-     */
-    private UserDto convertToDto ( final User user ) {
-        final UserDto dto = new UserDto();
-        dto.setName( user.getName() );
-        dto.setUsername( user.getUsername() );
-        dto.setEmail( user.getEmail() );
-        dto.setRoles( user.getRoles() );
-        return dto;
-    }
 }
