@@ -27,7 +27,5 @@ public interface UserService {
 
     UserDto updateUser ( Long id, UserDto userDto );
 
-    void deleteUser ( Long id );
-
     UserDto updateUserRoles ( Long id, Collection<Role> Roles );
 }
