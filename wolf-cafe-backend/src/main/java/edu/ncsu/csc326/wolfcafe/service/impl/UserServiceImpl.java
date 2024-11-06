@@ -124,12 +124,4 @@ public class UserServiceImpl implements UserService {
         dto.setRoles( user.getRoles() );
         return dto;
     }
-
-    @Override
-    public void deleteUser ( final Long id ) {
-        final User user = userRepository.findById( id )
-                .orElseThrow( () -> new ResourceNotFoundException( "User not found with id: " + id ) );
-
-        userRepository.delete( user );
-    }
 }

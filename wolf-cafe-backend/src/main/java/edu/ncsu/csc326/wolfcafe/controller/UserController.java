@@ -83,7 +83,7 @@ public class UserController {
     @PostMapping
     public ResponseEntity< ? > createUser ( @RequestBody final RegisterDto registerDto ) {
         try {
-            final ResponseEntity< ? > newUser = userService.createUser( registerDto );
+            final String newUser = authService.register( registerDto );
             return new ResponseEntity<>( newUser, HttpStatus.CREATED );
         }
         catch ( final Exception e ) {
@@ -124,7 +124,7 @@ public class UserController {
     @DeleteMapping ( "/{id}" )
     public ResponseEntity< ? > deleteUser ( @PathVariable ( "id" ) final Long id ) {
         try {
-            userService.deleteUser( id );
+            authService.deleteUserById( id );
             return new ResponseEntity<>( "User successfully deleted", HttpStatus.OK );
         }
         catch ( final Exception e ) {
