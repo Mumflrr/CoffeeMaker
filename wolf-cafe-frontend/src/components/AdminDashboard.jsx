@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { editTaxRate, getTaxRate } from '../services/TaxRateService';
+import { getAllUsers, updateRolesAPICall } from '../services/UserService';
 
 const AdminDashboard = () => {
   const [taxRate, setTaxRate] = useState({
@@ -16,7 +17,24 @@ const AdminDashboard = () => {
 
   const [isEditingTaxRate, setIsEditingTaxRate] = useState(false);
 
-  const [users, setUsers] = useState();
+  const [users, setUsers] = useState([]);
+
+  const [userEdit, setUserEdit] = useState({
+    id: 0,
+    name: '',
+    roles: []
+  });
+
+  const roles = [
+    { id: 1, name: 'ROLE_ADMIN' },
+    { id: 2, name: 'ROLE_STAFF' },
+    { id: 3, name: 'ROLE_CUSTOMER' }
+  ]
+
+  const [selectedRole, setSelectedRole] = useState({
+    id: 0,
+    name: ''
+  });
 
   function fetchTaxRates() {
     getTaxRate().then((response) => {
@@ -27,7 +45,12 @@ const AdminDashboard = () => {
   }
 
   function fetchUsers() {
-
+    getAllUsers().then((response) => {
+      console.log(response.data);
+      setUsers(response.data);
+    }).catch((error) => {
+      console.error(error);
+    })
   }
 
   useEffect(() => {
@@ -44,8 +67,12 @@ const AdminDashboard = () => {
   };
 
   const handleEditUser = (id) => {
-    // Implement edit user functionality here
-    console.log(`Edit user with id: ${id}`);
+    updateRolesAPICall(id, userEdit.roles).then((response) => {
+      setUserEdit({ id: 0, name: '', roles: [] });
+      fetchUsers();
+    }).catch((error) => {
+      console.error(error);
+    })
   };
 
   const handleDeleteUser = (id) => {
@@ -110,25 +137,139 @@ const AdminDashboard = () => {
         </tbody>
       </table>
 
-      <h2>Users</h2>
-      <table>
+      <h2 className='text-center my-4'>Users</h2>
+      <table className="table table-bordered">
         <thead>
           <tr>
             <th>User</th>
             <th>Role</th>
             <th>Actions</th>
+            <th>Delete</th>
           </tr>
         </thead>
         <tbody>
           {users?.map((user) => (
-            <tr key={user.id}>
-              <td>{user.name}</td>
-              <td>{user.role}</td>
-              <td>
-                <button onClick={() => handleEditUser(user.id)}>Edit</button>
-                <button onClick={() => handleDeleteUser(user.id)}>Delete</button>
-              </td>
-            </tr>
+            userEdit.id === user.id ? (
+              <tr key={userEdit.id}>
+                <td>
+                  {userEdit.name}
+                </td>
+                <td>
+                {/* Display user roles with delete option */}
+                <ul>
+                  {userEdit.roles.map((role) => (
+                    <li key={role.id}>
+                      {role.name}
+                      <button
+                        className="btn btn-sm btn-danger ms-2 my-1"
+                        onClick={() =>
+                          setUserEdit({
+                            ...userEdit,
+                            roles: userEdit.roles.filter((r) => r.id !== role.id),
+                          })
+                        }
+                      >
+                        Delete
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+
+                {/* Dropdown to add new role */}
+                <div className="mt-2">
+                  <select
+                    className="form-select"
+                    value={selectedRole.name}
+                    onChange={(e) => {
+                      setSelectedRole({
+                        id: roles.find((role) => role.name === e.target.value).id,
+                        name: e.target.value,
+                      });
+                    }}
+                  >
+                    {roles.map((role) => (
+                      <option key={role.id} value={role.name}>
+                        {role.name}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    className="btn btn-primary ms-2"
+                    onClick={() => {
+                      if (
+                        selectedRole &&
+                        (!userEdit.roles.some((role) => role.name === selectedRole.name) ||
+                          !selectedRole.id === 0)
+                      ) {
+                        setUserEdit({
+                          ...userEdit,
+                          roles: [
+                            ...userEdit.roles,
+                            { id: selectedRole.id, name: selectedRole.name },
+                          ],
+                        });
+                      }
+                    }}
+                  >
+                    Add Role
+                  </button>
+                </div>
+                </td>
+                <td className='d-flex justify-content-evenly'>
+                  <button
+                    className='btn btn-success'
+                    onClick={() => {
+                      console.log(userEdit)
+                      handleEditUser(user.id, userEdit)
+                    }}
+                  >
+                    Save
+                  </button>
+                  <button
+                    className='btn btn-danger'
+                    onClick={() => setUserEdit({ id: 0, name: '', roles: [] })}
+                  >
+                    Cancel
+                  </button>
+                </td>
+                <td>
+                  <button
+                    className='btn btn-danger'
+                    onClick={() => handleDeleteUser(user.id)}
+                    disabled
+                  >
+                    Delete
+                  </button>
+                </td>
+              </tr>
+            ) : (
+              <tr key={user.id}>
+                <td>{user.name}</td>
+                <td>
+                  <ul>
+                    {user.roles.map((role) => (
+                      <li key={role.id}>{role.name}</li>
+                    ))}
+                  </ul>
+                </td>
+                <td>
+                  <button
+                    className='btn btn-primary'
+                    onClick={() => setUserEdit(user)}
+                  >
+                    Edit
+                  </button>
+                </td>
+                <td>
+                  <button
+                    className='btn btn-danger'
+                    onClick={() => handleDeleteUser(user.id)}
+                  >
+                    Delete
+                  </button>
+                </td>
+              </tr>
+            )
           ))}
         </tbody>
       </table>
