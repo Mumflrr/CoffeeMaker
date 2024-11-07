@@ -91,15 +91,22 @@ jobs:
       - name: Generate JaCoCo report
         run: cd wolf-cafe-backend && mvn jacoco:report
 
-      # Step 2: Extract coverage percentage from the JaCoCo report
-      - name: Extract coverage percentage
-        id: coverage
+      - name: Calculate JaCoCo Coverage
         run: |
-          COVERAGE=$(xmllint --xpath "string(//counter[@type='LINE']/@covered)" wolf-cafe-backend/target/site/jacoco/jacoco.xml)
-          TOTAL=$(xmllint --xpath "string(//counter[@type='LINE']/@total)" wolf-cafe-backend/target/site/jacoco/jacoco.xml)
-          PERCENTAGE=$((COVERAGE * 100 / TOTAL))
-          echo "Coverage: $PERCENTAGE%"
-          echo "coverage=$PERCENTAGE" >> $GITHUB_ENV
+          # Extract covered and missed lines directly from jacoco.xml
+          COVERED_LINES=$(grep -oP 'counter type="LINE" covered="\K[0-9]+' wolf-cafe-backend/target/site/jacoco/jacoco.xml)
+          MISSED_LINES=$(grep -oP 'counter type="LINE" missed="\K[0-9]+' wolf-cafe-backend/target/site/jacoco/jacoco.xml)
+
+          # Calculate total lines
+          TOTAL_LINES=$((COVERED_LINES + MISSED_LINES))
+
+          # Calculate coverage percentage
+          if [ -n "$COVERED_LINES" ] && [ -n "$MISSED_LINES" ]; then
+            COVERAGE_PERCENTAGE=$((COVERED_LINES * 100 / TOTAL_LINES))
+            echo "Coverage Percentage: $COVERAGE_PERCENTAGE%"
+          else
+            echo "Coverage data not found"
+          fi
 
       # Step 3: Create and upload the badge to .github/badges
       - name: Create and upload badge
