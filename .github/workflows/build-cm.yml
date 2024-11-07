@@ -80,6 +80,10 @@ jobs:
       - name: Publish Test Report
         if: ${{ always() }}
         uses: engr-csc326-itrust/action-surefire-report@v1.02
+        
+        # Install xmllint
+      - name: Install xmllint
+        run: sudo apt-get update && sudo apt-get install -y libxml2-utils
 
       # Step 1: Generate JaCoCo report
       - name: Generate JaCoCo report
