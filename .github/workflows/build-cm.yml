@@ -80,12 +80,6 @@ jobs:
       - name: Publish Test Report
         if: ${{ always() }}
         uses: engr-csc326-itrust/action-surefire-report@v1.02
-        
-      - name: Install xmllint
-        run: |
-          if [[ $(uname -s) == "Linux" ]]; then
-            apt-get update && apt-get install -y libxml2-utils
-          fi
 
       # Step 1: Generate JaCoCo report
       - name: Generate JaCoCo report
