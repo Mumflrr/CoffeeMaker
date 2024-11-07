@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.util.Collection;
+import java.util.List;
 
 /**
  * System user.
@@ -35,7 +36,7 @@ public class User {
     )
     private Collection<Role> roles;
 
-    @ManyToMany
-    private Order items;
+    @OneToMany(mappedBy = "customer")
+    private List<Order> orders;
 
 }

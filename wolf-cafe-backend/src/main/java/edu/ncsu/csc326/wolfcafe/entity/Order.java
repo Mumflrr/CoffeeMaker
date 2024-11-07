@@ -20,8 +20,8 @@ public class Order {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     
-    @Column(name = "customer")
-    @ManyToMany
+    @ManyToOne // Changed from @ManyToMany
+    @JoinColumn(name = "customer_id") // Add join column
     private User customer;
     
     @ManyToMany
@@ -30,7 +30,7 @@ public class Order {
         joinColumns = @JoinColumn(name = "order_id"),
         inverseJoinColumns = @JoinColumn(name = "recipe_id")
     )
-    private List<Recipe> items;
+    private List<Recipe> recipes;
     
     @Column(name = "subtotal")
     private double subtotal;

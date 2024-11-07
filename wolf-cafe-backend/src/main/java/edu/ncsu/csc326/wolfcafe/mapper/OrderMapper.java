@@ -22,7 +22,7 @@ public class OrderMapper {
      */
     public static OrderDto mapToOrderDto(Order order) {
         UserDto customerDto = UserMapper.mapToUserDto(order.getCustomer());
-        List<RecipeDto> recipesDtos = order.getItems().stream()
+        List<RecipeDto> recipesDtos = order.getRecipes().stream()
                 .map(RecipeMapper::mapToRecipeDto)
                 .collect(Collectors.toList());
 

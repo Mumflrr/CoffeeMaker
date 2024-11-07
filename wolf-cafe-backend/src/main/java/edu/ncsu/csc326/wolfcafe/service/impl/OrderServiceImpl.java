@@ -5,14 +5,17 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import edu.ncsu.csc326.wolfcafe.dto.OrderDto;
+import edu.ncsu.csc326.wolfcafe.dto.RecipeDto;
 import edu.ncsu.csc326.wolfcafe.entity.Order;
 import edu.ncsu.csc326.wolfcafe.entity.OrderStatus;
 import edu.ncsu.csc326.wolfcafe.entity.Recipe;
 import edu.ncsu.csc326.wolfcafe.entity.User;
 import edu.ncsu.csc326.wolfcafe.mapper.OrderMapper;
+import edu.ncsu.csc326.wolfcafe.mapper.RecipeMapper;
 import edu.ncsu.csc326.wolfcafe.repository.OrderRepository;
 import edu.ncsu.csc326.wolfcafe.repository.RecipeRepository;
 import edu.ncsu.csc326.wolfcafe.repository.UserRepository;
+import edu.ncsu.csc326.wolfcafe.service.MakeRecipeService;
 import edu.ncsu.csc326.wolfcafe.service.OrderService;
 import lombok.AllArgsConstructor;
 import java.time.*;
@@ -25,6 +28,7 @@ public class OrderServiceImpl implements OrderService{
     private  OrderRepository orderRepository;
     private  UserRepository userRepository;
     private  RecipeRepository recipeRepository;
+    private MakeRecipeService makeRecipeService;
 
     @Override
     public OrderDto createOrder(Long customerId, List<Long> recipeIds) {
@@ -41,7 +45,7 @@ public class OrderServiceImpl implements OrderService{
         // Create the order
         Order order = new Order();
         order.setCustomer(customer);
-        order.setItems(recipes);
+        order.setRecipes(recipes);
         order.setSubtotal(recipes.stream().mapToDouble(Recipe::getPrice).sum());
         order.setTaxAmount(order.getSubtotal() * 0.07); // Assuming a 7% tax rate
         order.setTipAmount(0.0); // No tip for now
@@ -68,6 +72,25 @@ public class OrderServiceImpl implements OrderService{
 
         //Set the status
         order.setStatus(OrderStatus.PICKED_UP);
+        orderRepository.save(order);
+    }
+
+    @Override
+    public void fulfillOrder(Long orderId) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new IllegalArgumentException("Order not found"));
+
+        if (order.getStatus() != OrderStatus.PENDING) {
+            throw new IllegalStateException("Order is not in the PENDING status");
+        }
+        //fullfill each recipe in the order
+        for( Recipe recipe : order.getRecipes()){
+            RecipeDto recipeDto = RecipeMapper.mapToRecipeDto(recipe);
+            makeRecipeService.makeRecipe(recipeDto);
+        }
+        
+
+        order.setStatus(OrderStatus.FULFILLED);
         order.setFulfillmentTime(LocalDateTime.now());
         orderRepository.save(order);
     }

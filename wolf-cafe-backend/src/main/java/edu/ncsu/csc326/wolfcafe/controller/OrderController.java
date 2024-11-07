@@ -29,6 +29,7 @@ public class OrderController {
     private final OrderService orderService;
 
     @PostMapping
+    @PreAuthorize("hasRole('CUSTOMER')")
     public ResponseEntity<OrderDto> createOrder(@RequestParam Long customerId, @RequestParam List<Long> recipeIds) {
         try {
             OrderDto orderDto = orderService.createOrder(customerId, recipeIds);
@@ -41,6 +42,7 @@ public class OrderController {
     }
 
     @PutMapping("/{orderId}/pickup")
+    @PreAuthorize("hasRole('CUSTOMER')")
     public ResponseEntity<Void> pickUpOrder(@PathVariable Long orderId) {
         try {
             orderService.pickUpOrder(orderId);
@@ -55,6 +57,7 @@ public class OrderController {
     }
 
     @GetMapping
+    @PreAuthorize("hasRole('STAFF')")
     public ResponseEntity<List<OrderDto>> getAllOrders() {
         try {
             List<OrderDto> orders = orderService.getAllOrders();
@@ -65,6 +68,7 @@ public class OrderController {
     }
 
     @GetMapping("/{orderId}")
+    @PreAuthorize("hasRole('STAFF')")
     public ResponseEntity<OrderDto> getOrderById(@PathVariable Long orderId) {
         try {
             OrderDto orderDto = orderService.getOrderById(orderId);
@@ -73,6 +77,21 @@ public class OrderController {
             return ResponseEntity.notFound().build();
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+        }
+    }
+
+    @PutMapping("/{orderId}/fulfill")
+    @PreAuthorize("hasRole('STAFF')")
+    public ResponseEntity<Void> fulfillOrder(@PathVariable Long orderId) {
+        try {
+            orderService.fulfillOrder(orderId);
+            return ResponseEntity.ok().build();
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
+        } catch (IllegalStateException e) {
+            return ResponseEntity.badRequest().build();
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
 }

@@ -34,4 +34,11 @@ public interface OrderService {
      * @return the order DTO
      */
     OrderDto getOrderById(Long orderId);
+
+    /**
+     * Updates the status of the specified order from PENDING to FULFILLED.
+     *
+     * @param orderId the ID of the order to be updated
+     */
+    void fulfillOrder(Long orderId);
 }
