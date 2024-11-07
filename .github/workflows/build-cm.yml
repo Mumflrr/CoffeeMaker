@@ -73,26 +73,24 @@ jobs:
         run: mysql -uroot -h docker -p${{ secrets.TEST_DB_PW }} -e 'SELECT version()'
       
       - name: Build and Test with Maven
-        run: cd wolf-cafe-backend && mvn --batch-mode --update-snapshots clean test checkstyle:checkstyle jacoco:prepare-agent test jacoco:report
+        run: cd wolf-cafe-backend && mvn --batch-mode --update-snapshots clean test checkstyle:checkstyle
 
       - name: Publish Test Report
         if: ${{ always() }}
         uses: engr-csc326-itrust/action-surefire-report@v1.02
 
       - name: Generate JaCoCo Badge
-        id: jacoco
         uses: cicirello/jacoco-badge-generator@v2
         with:
           generate-branches-badge: true
-          jacoco-csv-file: wolf-cafe-backend/target/site/jacoco/jacoco.csv
+          jacoco-csv-file: wolf-cafe-backend/target/site/jacoco-ut/jacoco.csv
+          badges-directory: wolf-cafe-backend/badges
 
-      - name: Log coverage percentage
+      - name: Commit and Push Badges
         run: |
-          echo "Coverage Percentage: ${{ steps.jacoco.outputs.coverage }}"
-          echo "Branch Coverage Percentage: ${{ steps.jacoco.outputs.branches }}"
-
-      - name: Archive badges
-        uses: actions/upload-artifact@v2
-        with:
-          name: badges
-          path: .github/badges
+          cd wolf-cafe-backend
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add badges/jacoco.svg badges/branches.svg
+          git commit -m "Update coverage badges" || echo "No changes to commit"
+          git push origin HEAD:${{ github.ref }}
