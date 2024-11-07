@@ -35,4 +35,7 @@ public class User {
     )
     private Collection<Role> roles;
 
+    @ManyToMany
+    private Order items;
+
 }

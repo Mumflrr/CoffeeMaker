@@ -1,0 +1,90 @@
+package edu.ncsu.csc326.wolfcafe.service.impl;
+
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+
+import edu.ncsu.csc326.wolfcafe.dto.OrderDto;
+import edu.ncsu.csc326.wolfcafe.entity.Order;
+import edu.ncsu.csc326.wolfcafe.entity.OrderStatus;
+import edu.ncsu.csc326.wolfcafe.entity.Recipe;
+import edu.ncsu.csc326.wolfcafe.entity.User;
+import edu.ncsu.csc326.wolfcafe.mapper.OrderMapper;
+import edu.ncsu.csc326.wolfcafe.repository.OrderRepository;
+import edu.ncsu.csc326.wolfcafe.repository.RecipeRepository;
+import edu.ncsu.csc326.wolfcafe.repository.UserRepository;
+import edu.ncsu.csc326.wolfcafe.service.OrderService;
+import lombok.AllArgsConstructor;
+import java.time.*;
+import java.util.stream.Collectors;
+
+@Service
+@AllArgsConstructor
+public class OrderServiceImpl implements OrderService{
+    
+    private  OrderRepository orderRepository;
+    private  UserRepository userRepository;
+    private  RecipeRepository recipeRepository;
+
+    @Override
+    public OrderDto createOrder(Long customerId, List<Long> recipeIds) {
+        // Fetch the custumor
+        User customer = userRepository.findById(customerId)
+        .orElseThrow(()-> new IllegalArgumentException("Customer not found"));
+
+        // Fetch the recipes
+        List<Recipe> recipes = recipeRepository.findAllById(recipeIds);
+        if (recipes.size() != recipeIds.size()){
+            throw new IllegalArgumentException("One or more recipes not found");
+        }
+
+        // Create the order
+        Order order = new Order();
+        order.setCustomer(customer);
+        order.setItems(recipes);
+        order.setSubtotal(recipes.stream().mapToDouble(Recipe::getPrice).sum());
+        order.setTaxAmount(order.getSubtotal() * 0.07); // Assuming a 7% tax rate
+        order.setTipAmount(0.0); // No tip for now
+        order.setTotal(order.getSubtotal() + order.getTaxAmount() + order.getTipAmount());
+        order.setStatus(OrderStatus.PENDING);
+        order.setCreatedDateTime(LocalDateTime.now());
+        order.setFulfillmentTime(null); // Set when order is picked up
+
+        Order savedOrder = orderRepository.save(order);
+        return OrderMapper.mapToOrderDto(savedOrder);
+    }
+
+    @Override
+    public void pickUpOrder(Long orderId) {
+        // Fetch order
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new IllegalArgumentException("Order not found"));
+
+        //Check if the order is already picked up or not
+        //Check if the order is still pending because it can only be picked up if it's done
+        if(order.getStatus() == OrderStatus.PICKED_UP || order.getStatus() == OrderStatus.PENDING){
+            throw new IllegalStateException("Order has already been picked up");
+        }
+
+        //Set the status
+        order.setStatus(OrderStatus.PICKED_UP);
+        order.setFulfillmentTime(LocalDateTime.now());
+        orderRepository.save(order);
+    }
+
+    @Override
+    public List<OrderDto> getAllOrders() {
+        List<Order> orders = orderRepository.findAll();
+        return orders.stream()
+                .map(OrderMapper::mapToOrderDto)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public OrderDto getOrderById(Long orderId) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new IllegalArgumentException("Order not found"));
+        return OrderMapper.mapToOrderDto(order);
+    }
+    
+}
