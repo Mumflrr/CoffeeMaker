@@ -81,14 +81,14 @@ jobs:
 
       - name: Generate Test Badge
         if: ${{ always() }}
-        working-directory: wolf-cafe-backend  # Set working directory explicitly
+        working-directory: ${{ github.workspace }}
         run: |
           # Extract test results from surefire-reports
+          cd wolf-cafe-backend
           TOTAL_TESTS=$(grep -r "tests=\".*\"" target/surefire-reports/ | grep -o 'tests="[0-9]*"' | awk -F'"' '{sum += $2} END {print sum}')
           FAILURES=$(grep -r "failures=\".*\"" target/surefire-reports/ | grep -o 'failures="[0-9]*"' | awk -F'"' '{sum += $2} END {print sum}')
           ERRORS=$(grep -r "errors=\".*\"" target/surefire-reports/ | grep -o 'errors="[0-9]*"' | awk -F'"' '{sum += $2} END {print sum}')
           
-          # Calculate pass percentage (handle case where TOTAL_TESTS is 0)
           if [ "$TOTAL_TESTS" -eq 0 ]; then
             PERCENTAGE="0.0"
           else
@@ -96,7 +96,6 @@ jobs:
             PERCENTAGE=$(awk "BEGIN { printf \"%.1f\", ($PASSED / $TOTAL_TESTS) * 100 }")
           fi
           
-          # Determine badge color based on percentage
           if (( $(echo "$PERCENTAGE >= 90" | bc -l) )); then
             COLOR="brightgreen"
           elif (( $(echo "$PERCENTAGE >= 80" | bc -l) )); then
@@ -107,14 +106,21 @@ jobs:
             COLOR="red"
           fi
           
-          # Generate badge using shields.io
           BADGE_URL="https://img.shields.io/badge/tests-${PERCENTAGE}%25-${COLOR}"
           curl -o badges/tests.svg "$BADGE_URL"
+
+      - name: Debug Directory Structure
+        run: |
+          echo "Current directory structure:"
+          pwd
+          ls -R
 
       - name: Commit and Push Badge
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
-          git add wolf-cafe-backend/badges/tests.svg
+          cd ${{ github.workspace }}
+          git fetch origin
+          git add -f wolf-cafe-backend/badges/tests.svg
           git commit -m "Update test coverage badge" || echo "No changes to commit"
-          git push origin HEAD:${{ github.ref }}
+          git push origin HEAD:${{ github.ref }} || git push origin HEAD:refs/heads/${{ github.head_ref }}
