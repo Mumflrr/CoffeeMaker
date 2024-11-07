@@ -23,7 +23,6 @@ jobs:
               body: 'Reminder: Wait until Github Actions has finished running the build before merging this PR!'
             })
                     
-    
       - name: Check out repository code
         uses: actions/checkout@v2
         with:
@@ -35,7 +34,6 @@ jobs:
         run: |
           ls -la ${{ github.workspace }}
      
-      
       - name: Setup JDK 21
         uses: actions/setup-java@v4
         with:
@@ -74,9 +72,27 @@ jobs:
       - name: Check to make sure DB is active
         run: mysql -uroot -h docker -p${{ secrets.TEST_DB_PW }} -e 'SELECT version()'
       
-      - name: Build CoffeeMaker with Maven
-        run: cd wolf-cafe-backend && mvn --batch-mode --update-snapshots clean test checkstyle:checkstyle
+      - name: Build and Test with Maven
+        run: cd wolf-cafe-backend && mvn --batch-mode --update-snapshots clean test checkstyle:checkstyle jacoco:prepare-agent test jacoco:report
 
       - name: Publish Test Report
         if: ${{ always() }}
         uses: engr-csc326-itrust/action-surefire-report@v1.02
+
+      - name: Generate JaCoCo Badge
+        id: jacoco
+        uses: cicirello/jacoco-badge-generator@v2
+        with:
+          generate-branches-badge: true
+          jacoco-csv-file: wolf-cafe-backend/target/site/jacoco/jacoco.csv
+
+      - name: Log coverage percentage
+        run: |
+          echo "Coverage Percentage: ${{ steps.jacoco.outputs.coverage }}"
+          echo "Branch Coverage Percentage: ${{ steps.jacoco.outputs.branches }}"
+
+      - name: Archive badges
+        uses: actions/upload-artifact@v2
+        with:
+          name: badges
+          path: .github/badges
