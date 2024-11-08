@@ -1,4 +1,4 @@
-// CLAUDE HELPED WITH STYLING (eg. what to put in classname for styles)
+// CLAUDE AI HELPED WITH STYLING (eg. what to put in classname for styles)
 
 import React, { useState } from 'react';
 import { NavLink } from 'react-router-dom';
@@ -11,16 +11,23 @@ const HeaderComponent = () => {
   const isAuth = isUserLoggedIn();
   const navigator = useNavigate();
   const role = getLoggedInRole();
-  const { cart, isCartOpen, setIsCartOpen, removeFromCart, clearCart, getTotalAmount } = useCart();
+  const { cart, cartAmounts, isCartOpen, setIsCartOpen, removeFromCart, clearCart, getTotalAmount } = useCart();
   const [paymentAmount, setPaymentAmount] = useState(0);
   const [message, setMessage] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
+  const [reloadComponent, setReloadComponent] = useState(false);
 
   function handleLogout() {
     logout();
     navigator('/login');
   }
-
+  
+  function removeItem(recipe) {
+	setReloadComponent(false);
+	removeFromCart(recipe);
+	setReloadComponent(true);
+  }
+  
   const handlePayment = async () => {
     setIsProcessing(true);
     try {
@@ -56,13 +63,12 @@ const HeaderComponent = () => {
                 <p>Your cart is empty</p>
               ) : (
                 <>
-                  {cart.map((item, index) => (
+                  {cart.map((recipe, index) => (
                     <div key={index} className="d-flex justify-content-between align-items-center mb-2">
-                      <span>{item.name} - ${item.price.toFixed(2)}</span>
+                      <span>({cartAmounts[index]}) {recipe.name} - ${(recipe.price * cartAmounts[index]).toFixed(2)}</span>
                       <button 
                         className="btn btn-sm btn-danger"
-                        onClick={() => removeFromCart(item.id)}
-                      >
+                        onClick={() => removeItem(recipe)}>
                         Remove
                       </button>
                     </div>

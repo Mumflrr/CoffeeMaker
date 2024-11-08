@@ -27,7 +27,7 @@ const LoginComponent = () => {
             storeToken(token)
             saveLoggedInUser(usernameOrEmail, role)
 
-            navigator('/items')
+            navigator('/makerecipes')
 
             window.location.reload(false)
         }).catch(error => {

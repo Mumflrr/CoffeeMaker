@@ -38,8 +38,7 @@ const ListRecipesComponent = () => {
                 </ul>
                 <button 
                   className="btn btn-primary w-100" 
-                  onClick={() => addToCart(recipe)}
-                >
+                  onClick={() => addToCart(recipe)}>
                   Add to Cart
                 </button>
               </div>
