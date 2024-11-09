@@ -108,6 +108,7 @@ const HeaderComponent = () => {
   };
 
   const roleBasedNav = () => {
+
     switch(role) {
       case 'ROLE_ADMIN':
         return (
