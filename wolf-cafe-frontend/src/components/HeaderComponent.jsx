@@ -116,7 +116,7 @@ const HeaderComponent = () => {
               <NavLink to='/makerecipes' className='nav-link'>Order Items</NavLink>
             </li>
             <li className='nav-item'>
-              <NavLink to='/recipes' className='nav-link'>Admin Dashboard</NavLink>
+              <NavLink to='/dashboard' className='nav-link'>Admin Dashboard</NavLink>
             </li>
           </ul>
         );
@@ -135,6 +135,9 @@ const HeaderComponent = () => {
             <li className='nav-item'>
               <NavLink to='/inventory' className='nav-link'>Inventory Management</NavLink>
             </li>
+			<li className='nav-item'>
+			  <NavLink to='/' className='nav-link'>Order History</NavLink>
+			</li>
           </ul>
         );
       case 'ROLE_CUSTOMER':

@@ -7,7 +7,6 @@ import LoginComponent from './components/LoginComponent'
 import NewInventory from './components/NewInventoryComponent'
 import NewRecipe from './components/NewRecipeComponent'
 import ListRecipesComponent from './components/ListRecipesComponent'
-import OrderFulfillmentComponent from './components/OrderFulfillmentComponent'
 import { isUserLoggedIn } from './services/AuthService'
 import { CartProvider } from './components/CartContext'
 
@@ -32,7 +31,6 @@ function App() {
           <Route path='/makerecipes' element = { <AuthenticatedRoute><ListRecipesComponent /></AuthenticatedRoute> }></Route>
           <Route path='/recipes' element = { <AuthenticatedRoute><NewRecipe /></AuthenticatedRoute> }></Route>
           <Route path='/inventory' element = { <AuthenticatedRoute><NewInventory /></AuthenticatedRoute> }></Route>
-          <Route path='/order-fulfillment' element = { <AuthenticatedRoute><OrderFulfillmentComponent /></AuthenticatedRoute> }></Route>
         </Routes>
         <FooterComponent />
       </BrowserRouter>
