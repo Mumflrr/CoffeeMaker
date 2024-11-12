@@ -38,7 +38,7 @@ function App() {
 		      <Route path='/makerecipes' element = { <AuthenticatedRoute><ListRecipesComponent /></AuthenticatedRoute> }></Route>
 		      <Route path='/recipes' element = { <AuthenticatedRoute><NewRecipe /></AuthenticatedRoute> }></Route>
 		      <Route path='/inventory' element = { <AuthenticatedRoute><NewInventory /></AuthenticatedRoute> }></Route>
-		      <Route path='/order-fulfillment' element = { <AuthenticatedRoute><OrderFulfillmentComponent /></AuthenticatedRoute> }></Route>
+		      {/* <Route path='/order-fulfillment' element = { <AuthenticatedRoute><OrderFulfillmentComponent /></AuthenticatedRoute> }></Route> */}
 			  <Route path='/dashboard' element = { <AuthenticatedRoute><AdminDashboard /></AuthenticatedRoute> }></Route>
 			</Routes>
 			<FooterComponent />
