@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { editTaxRate, getTaxRate } from '../services/TaxRateService';
 import { getAllUsers, updateRolesAPICall } from '../services/UserService';
+import { deleteUsersAPICall } from '../services/AuthService';
 
 const AdminDashboard = () => {
   const [taxRate, setTaxRate] = useState({
@@ -32,8 +33,8 @@ const AdminDashboard = () => {
   ]
 
   const [selectedRole, setSelectedRole] = useState({
-    id: 0,
-    name: ''
+    id: 1,
+    name: 'ROLE_ADMIN'
   });
 
   function fetchTaxRates() {
@@ -76,8 +77,19 @@ const AdminDashboard = () => {
   };
 
   const handleDeleteUser = (id) => {
-    // Implement delete user functionality here
-    console.log(`Delete user with id: ${id}`);
+    if (window.confirm('Are you sure you want to delete this user?')) {
+      // Check if user is deleting themselves
+      if (sessionStorage.getItem('authenticatedUser') === users.find((user) => user.id === id).name) {
+        alert('You cannot delete yourself!');
+        return;
+      }
+
+      deleteUsersAPICall(id).then((response) => {
+        fetchUsers();
+      }).catch((error) => {
+        console.error(error);
+      })
+    }
   };
 
   return (
@@ -181,9 +193,15 @@ const AdminDashboard = () => {
                     className="form-select"
                     value={selectedRole.name}
                     onChange={(e) => {
-                      setSelectedRole({
-                        id: roles.find((role) => role.name === e.target.value).id,
-                        name: e.target.value,
+                      if (e.target.value === '') {
+                        return
+                      }
+
+                      roles.forEach((role) => {
+                        if (role.name === e.target.value && role.id !== 0) {
+                          console.log(role);
+                          setSelectedRole(role);
+                        }
                       });
                     }}
                   >
@@ -198,8 +216,8 @@ const AdminDashboard = () => {
                     onClick={() => {
                       if (
                         selectedRole &&
-                        (!userEdit.roles.some((role) => role.name === selectedRole.name) ||
-                          !selectedRole.id === 0)
+                        (!userEdit.roles.find((r) => r.id === selectedRole.id) ||
+                          selectedRole.id === 0)
                       ) {
                         setUserEdit({
                           ...userEdit,
@@ -218,10 +236,7 @@ const AdminDashboard = () => {
                 <td className='d-flex justify-content-evenly'>
                   <button
                     className='btn btn-success'
-                    onClick={() => {
-                      console.log(userEdit)
-                      handleEditUser(user.id, userEdit)
-                    }}
+                    onClick={() => handleEditUser(user.id, userEdit)}
                   >
                     Save
                   </button>
