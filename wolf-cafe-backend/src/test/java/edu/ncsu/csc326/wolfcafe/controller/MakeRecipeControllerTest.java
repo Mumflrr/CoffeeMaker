@@ -18,7 +18,6 @@ import edu.ncsu.csc326.wolfcafe.dto.RecipeDto;
 import edu.ncsu.csc326.wolfcafe.mapper.IngredientMapper;
 import edu.ncsu.csc326.wolfcafe.mapper.RecipeMapper;
 import edu.ncsu.csc326.wolfcafe.repository.IngredientRepository;
-import edu.ncsu.csc326.wolfcafe.repository.InventoryRepository;
 import edu.ncsu.csc326.wolfcafe.repository.RecipeRepository;
 import edu.ncsu.csc326.wolfcafe.service.RecipeService;
 
@@ -28,9 +27,6 @@ public class MakeRecipeControllerTest {
 
   @Autowired
   private RecipeService recipeService;
-
-  @Autowired
-  private InventoryRepository inventoryRepository;
 
   @Autowired
   private IngredientRepository ingredientRepository;
@@ -43,7 +39,6 @@ public class MakeRecipeControllerTest {
 
   @BeforeEach
   public void setUp() {
-    inventoryRepository.deleteAll();
     recipeRepository.deleteAll();
     ingredientRepository.deleteAll();
   }
