@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react'
 import { listRecipes } from '../services/RecipesService'
-import { makeRecipe } from '../services/MakeRecipeService'
 
 /** Provides functionality to make a recipe, pay for it, and receive change.*/
 const ListRecipesComponent = () => {
@@ -8,10 +7,6 @@ const ListRecipesComponent = () => {
     const [recipes, setRecipes] = useState([])
     const [amtPaid, setAmtPaid] = useState([])
     const [change, setChange] = useState([])
-
-    const [errors, setErrors] = useState( {
-        general: ""
-    })
 
     useEffect(() => {
         getAllRecipes()
@@ -25,7 +20,7 @@ const ListRecipesComponent = () => {
         })
     }
 
-    function craftRecipe(name, amtPaid) {
+    function makeRecipe(name, amtPaid) {
 		e.preventDefault()
         console.log(name, amtPaid)
 
@@ -36,40 +31,29 @@ const ListRecipesComponent = () => {
 	            setChange(response.data)
 	        }).catch(error => {
 	            console.error(error)
-	            const errorsCopy = {... errors}
 	            if (error.response.status == 409) {
 	                errorsCopy.general = "Insufficient funds to pay."
 	            } 
 	            if (error.response.status == 400) {
 	                errorsCopy.general = "Insufficient inventory."
 	            }
-	            setErrors(errorsCopy)
 	        })
 		}
     }
 
     function validateForm() {
         let valid = true
-        const errorsCopy = {... errors}
 
         if (amtPaid < 0) {
             errorsCopy.general = "Amount paid must be a positive integer."
         }
 
-        setErrors(errorsCopy)
         return valid
-    }
-
-    function getGeneralErrors() {
-        if (errors.general) {
-            return <div className="p-3 mb-2 bg-danger text-white">{errors.general}</div>
-        }
     }
 
     return (
         <div className="container">
             <h2 className="text-center">List of Recipes</h2>
-            { getGeneralErrors() }
             <br /><br />
             <div className="card-body">
                 <form>
@@ -81,7 +65,7 @@ const ListRecipesComponent = () => {
                             placeholder="How much are you paying?"
                             value={amtPaid}
                             onChange={(e) => setAmtPaid(e.target.value)}
-                            className={`form-control ${errors.general ? "is-invalid":""}`}
+                            className={`form-control `}
                         >
                         </input>
                         <label className="form-label">Change: {change}</label>
@@ -104,7 +88,7 @@ const ListRecipesComponent = () => {
                             <td>{recipe.name}</td>
                             <td>{recipe.price}</td>
                             <td>
-                                <button className="btn btn-primary" onClick={() => craftRecipe(recipe.name, amtPaid)}
+                                <button className="btn btn-primary" onClick={() => makeRecipe(recipe.name, amtPaid)}
                                     style={{marginLeft: '10px'}}
                                 >Make Recipe</button>
                             </td>

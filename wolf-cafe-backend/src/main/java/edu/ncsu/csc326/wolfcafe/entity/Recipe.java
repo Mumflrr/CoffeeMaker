@@ -16,6 +16,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.MapKeyColumn;
 import jakarta.persistence.Table;
 
@@ -44,6 +45,9 @@ public class Recipe {
     @MapKeyColumn(name = "ingredient_name")
     @Column(name = "amount")
     private Map<String, Integer> ingredients;
+
+    @ManyToMany(mappedBy = "recipes")
+    private List<Order> orders;
 
     /**
      * Creates a default recipe for the coffee maker.

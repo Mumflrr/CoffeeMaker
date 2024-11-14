@@ -1,7 +1,16 @@
 import axios from "axios"
+import { getToken } from './AuthService'
 
 /** Base URL for the Recipe API - Correspond to methods in Backend's Recipe Controller. */
 const REST_API_BASE_URL = "http://localhost:8080/api/recipes"
+
+axios.interceptors.request.use(function (config) {
+  config.headers['Authorization'] = getToken()
+  return config;
+}, function (error) {
+  // Do something with request error
+  return Promise.reject(error);
+});
 
 /** GET Recipes - lists all recipes */
 export const listRecipes = () => axios.get(REST_API_BASE_URL)
