@@ -1,11 +1,10 @@
-// CLAUDE AI HELPED WITH STYLING (eg. what to put in classname for styles)
-
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useNavigate } from 'react-router-dom';
 import { isUserLoggedIn, logout, getLoggedInRole } from '../services/AuthService';
 import { useCart } from './CartContext';
 import { makeRecipe } from '../services/MakeRecipeService';
+import { getTaxRate } from '../services/TaxRateService'; 
 
 const HeaderComponent = () => {
   const isAuth = isUserLoggedIn();
@@ -16,17 +15,56 @@ const HeaderComponent = () => {
   const [message, setMessage] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
   const [reloadComponent, setReloadComponent] = useState(false);
-
+  const [tipPercentage, setTipPercentage] = useState(15);
+  const [customTip, setCustomTip] = useState('');
+  const [taxRate, setTaxRate] = useState({
+      id: 1,
+      rate: 0.0,
+      active: true
+    });
+  
+  useEffect(() => {
+    fetchTaxRates();
+  }, []);
+  
   function handleLogout() {
     logout();
     navigator('/login');
   }
   
   function removeItem(recipe) {
-	setReloadComponent(false);
-	removeFromCart(recipe);
-	setReloadComponent(true);
+    setReloadComponent(false);
+    removeFromCart(recipe);
+    setReloadComponent(true);
   }
+  
+  function fetchTaxRates() {
+    getTaxRate().then((response) => {
+      setTaxRate({...taxRate, rate: response.data});
+    }).catch((error) => {
+      console.error(error);
+    })
+  }
+
+  const handleTipChange = (percentage) => {
+    setTipPercentage(percentage);
+    setCustomTip('');
+  };
+
+  const handleCustomTipChange = (value) => {
+	
+	if (value != NaN) {
+		setCustomTip(value);
+		setTipPercentage(0);
+	}
+  };
+
+  const calculateTipAmount = (subtotal) => {
+    if (customTip) {
+      return parseFloat(customTip) || 0;
+    }
+    return (subtotal * (tipPercentage / 100));
+  };
   
   const handlePayment = async () => {
     setIsProcessing(true);
@@ -44,12 +82,21 @@ const HeaderComponent = () => {
       setIsProcessing(false);
     }
   };
-
+  
+  const handleAmountChange = (amount) => {
+    if (!isNaN(amount)) {
+      setPaymentAmount(parseFloat(amount));
+    }
+  };
+  
   const renderCartModal = () => {
     if (!isCartOpen) return null;
 
-    const totalAmount = getTotalAmount();
-
+    const subtotal = getTotalAmount();
+    const taxAmount = subtotal * (taxRate.rate/100);
+    const tipAmount = calculateTipAmount(subtotal);
+    const totalAmount = subtotal + taxAmount + tipAmount;
+    
     return (
       <div className="modal d-block" tabIndex="-1" style={{backgroundColor: 'rgba(0,0,0,0.5)'}}>
         <div className="modal-dialog modal-dialog-centered">
@@ -74,13 +121,45 @@ const HeaderComponent = () => {
                     </div>
                   ))}
                   <hr />
-                  <p className="fw-bold">Total: ${totalAmount.toFixed(2)}</p>
+                  <p className="fw-bold">Subtotal: ${subtotal.toFixed(2)}</p>
+                  <p className="fw-bold">Tax: ${taxAmount.toFixed(2)}</p>
+                  
+                  {/* Tip Section */}
+                  <div className="mb-3">
+                    <p className="fw-bold mb-2">Tip:</p>
+                    <div className="btn-group w-100 mb-2">
+                      {[10, 15, 20].map((percent) => (
+                        <button
+                          key={percent}
+                          className={`btn ${tipPercentage === percent ? 'btn-primary' : 'btn-outline-primary'}`}
+                          onClick={() => handleTipChange(percent)}
+                        >
+                          {percent}%
+                        </button>
+                      ))}
+                    </div>
+                    <div className="input-group">
+                      <span className="input-group-text">Custom: $</span>
+                      <input
+                        type="number"
+                        value={customTip}
+                        onChange={(e) => handleCustomTipChange(e.target.value)}
+                        className="form-control"
+                        placeholder="Enter custom tip"
+                        min="0"
+                        step="0.01"
+                      />
+                    </div>
+                    <p className="mt-2">Tip amount: ${tipAmount.toFixed(2)}</p>
+                  </div>
+                  
+                  <p className="fw-bold">Total with Tax & Tip: ${totalAmount.toFixed(2)}</p>
                   <div className="input-group mb-3">
                     <span className="input-group-text">Payment amount: $</span>
                     <input
                       type="number"
                       value={paymentAmount}
-                      onChange={(e) => setPaymentAmount(parseFloat(e.target.value))}
+                      onChange={(e) => handleAmountChange(e.target.value)}
                       className="form-control"
                       step="0.01"
                       min={totalAmount}
@@ -108,7 +187,6 @@ const HeaderComponent = () => {
   };
 
   const roleBasedNav = () => {
-
     switch(role) {
       case 'ROLE_ADMIN':
         return (
@@ -128,7 +206,7 @@ const HeaderComponent = () => {
               <NavLink to='/makerecipes' className='nav-link'>Order Items</NavLink>
             </li>
             <li className='nav-item'>
-              <NavLink to='/' className='nav-link'>FullFill Orders</NavLink>
+              <NavLink to='/order-fulfillment' className='nav-link'>FullFill Orders</NavLink>
             </li>
             <li className='nav-item'>
               <NavLink to='/recipes' className='nav-link'>Recipe Management</NavLink>
@@ -136,9 +214,9 @@ const HeaderComponent = () => {
             <li className='nav-item'>
               <NavLink to='/inventory' className='nav-link'>Inventory Management</NavLink>
             </li>
-			<li className='nav-item'>
-			  <NavLink to='/' className='nav-link'>Order History</NavLink>
-			</li>
+            <li className='nav-item'>
+              <NavLink to='/' className='nav-link'>Order History</NavLink>
+            </li>
           </ul>
         );
       case 'ROLE_CUSTOMER':
