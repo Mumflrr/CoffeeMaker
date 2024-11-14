@@ -23,12 +23,19 @@ jobs:
               body: 'Reminder: Wait until Github Actions has finished running the build before merging this PR!'
             })
                     
+    
       - name: Check out repository code
         uses: actions/checkout@v2
         with:
           ssh-key: '${{ secrets.SSH_PRIVATE_KEY }}'
           ssh-known-hosts: 'github.ncsu.edu ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQCy5K6oZoBJ881aKKkon5MB016unAgciPVqNAlFY6PWtbUd7qJEwbJJAtxZcY43UmB8x4SW8yjqLGeQDEjioDkYY/Ml58Sh+gzAdeMeloGI2uwgVw77bGvcREAZ8s/lpx3D48XtvbS/IU4CgOO7RcMFsOH0y4jVX0LDdDxKLVXu/mUxnrqB8d/NtaZjOeI1b38LxFpfF6RVD7MBC9xhuZUcofVLQMhZq+OZ85xBxqb8UV5Ujp5hPbjO2uBDf3F1G0VLZko8W6LIiJaeBrEVl2UhQR2NDX5w7sUPg9D9mRWDQvIws1C887XeyF84cxkshFzuqbbtnGPVDxNpjMnDoWsN'
-
+      - run: echo "💡 The ${{ github.repository }} repository has been cloned to the runner."
+      - run: echo "🖥️ The workflow is now ready to test your code on the runner."
+      - name: List files in the repository
+        run: |
+          ls -la ${{ github.workspace }}
+     
+      
       - name: Setup JDK 21
         uses: actions/setup-java@v4
         with:
@@ -36,6 +43,20 @@ jobs:
           java-version: '21'
           cache: 'maven'
           cache-dependency-path: 'wolf-cafe-backend/pom.xml'
+      
+      - name: Run Tests with JaCoCo Coverage
+        run: mvn clean test jacoco:report
+        working-directory: wolf-cafe-backend
+
+      - name: Check Coverage Thresholds
+        run: |
+          STATEMENT_COVERAGE=$(grep -oP 'coveredInstructionRatio="\K\d+\.\d+' wolf-cafe-backend/target/site/jacoco/index.html)
+          BRANCH_COVERAGE=$(grep -oP 'coveredBranchRatio="\K\d+\.\d+' wolf-cafe-backend/target/site/jacoco/index.html)
+          if (( $(echo "$STATEMENT_COVERAGE < 70" | bc -l) || $(echo "$BRANCH_COVERAGE < 50" | bc -l) )); then
+            echo "Insufficient coverage: Statement Coverage = $STATEMENT_COVERAGE%, Branch Coverage = $BRANCH_COVERAGE%"
+            exit 1
+          fi
+        shell: bash    
 
       - name: Copy config files for Spring Boot src
         run: cp wolf-cafe-backend/src/main/resources/application.properties.template wolf-cafe-backend/src/main/resources/application.properties
@@ -43,11 +64,17 @@ jobs:
       - name: Copy config files for Spring Boot test
         run: cp wolf-cafe-backend/src/test/resources/application.properties.template wolf-cafe-backend/src/test/resources/application.properties
         
-      - name: Edit src config file
+      - name: Edit src config file (do not change this!)
         run: sed -i 's/localhost:3306/docker/g' wolf-cafe-backend/src/main/resources/application.properties && sed -i 's/password=/password= ${{ secrets.TEST_DB_PW }}/g' wolf-cafe-backend/src/main/resources/application.properties && sed -i 's/app.jwt-secret=/app.jwt-secret= ${{ secrets.JWT_SECRET }}/g' wolf-cafe-backend/src/main/resources/application.properties && sed -i 's/app.admin-user-password=/app.admin-user-password= ${{ secrets.ADMIN_PASSWORD }}/g' wolf-cafe-backend/src/main/resources/application.properties
 
-      - name: Edit test config file
+      - name: Edit test config file (do not change this!)
         run: sed -i 's/localhost:3306/docker/g' wolf-cafe-backend/src/test/resources/application.properties && sed -i 's/password=/password= ${{ secrets.TEST_DB_PW }}/g' wolf-cafe-backend/src/test/resources/application.properties && sed -i 's/app.jwt-secret=/app.jwt-secret= ${{ secrets.JWT_SECRET }}/g' wolf-cafe-backend/src/test/resources/application.properties && sed -i 's/app.admin-user-password=/app.admin-user-password= ${{ secrets.ADMIN_PASSWORD }}/g' wolf-cafe-backend/src/test/resources/application.properties
+        
+      - name: Checking config files src
+        run: cat wolf-cafe-backend/src/main/resources/application.properties
+        
+      - name: Checking config files test
+        run: cat wolf-cafe-backend/src/test/resources/application.properties
           
       - name: Clean up Docker containers
         run: (docker stop $(docker ps -a -q) || true) && (docker rm $(docker ps -a -q) || true)
@@ -61,40 +88,8 @@ jobs:
       - name: Check to make sure DB is active
         run: mysql -uroot -h docker -p${{ secrets.TEST_DB_PW }} -e 'SELECT version()'
       
-      - name: Build and Test Backend with Coverage
-        run: cd wolf-cafe-backend && mvn --batch-mode --update-snapshots clean test checkstyle:checkstyle jacoco:report
-
-      - name: Generate Coverage Badges
-        run: |
-          mkdir -p .github/badges
-          python .github/generate_badge.py \
-            "wolf-cafe-backend/target/site/jacoco/jacoco.csv" \
-            ".github/badges" \
-            "jacoco.svg" \
-            "branches.svg" \
-            "true" \
-            "true" \
-            "fail" \
-            "70" \
-            "50" \
-            "true" \
-            "true" \
-            "100 90 80 70 60" \
-            "#4c1,#97ca00,#a4a61d,#dfb317,#fe7d37,#e05d44"
-
-      - name: Commit and push badges if changed
-        run: |
-          git config --global user.name 'GitHub Actions'
-          git config --global user.email 'actions@github.com'
-          git add .github/badges/
-          git commit -m "Update coverage badges" || echo "No changes to commit"
-          git push || echo "No changes to push"
-
-      - name: Upload JaCoCo coverage report
-        uses: actions/upload-artifact@v2
-        with:
-          name: jacoco-report
-          path: wolf-cafe-backend/target/site/jacoco/
+      - name: Build CoffeeMaker with Maven
+        run: cd wolf-cafe-backend && mvn --batch-mode --update-snapshots clean test checkstyle:checkstyle
 
       - name: Publish Test Report
         if: ${{ always() }}
