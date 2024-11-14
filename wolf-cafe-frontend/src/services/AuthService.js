@@ -41,3 +41,5 @@ export const isAdminUser = () => {
     let role = sessionStorage.getItem('role')
     return role != null && role == 'ROLE_ADMIN';
 }
+
+export const deleteUsersAPICall = (id) => axios.delete(AUTH_REST_API_BASE_URL + `/user/${id}`)

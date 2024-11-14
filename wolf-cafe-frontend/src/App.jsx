@@ -17,10 +17,11 @@ function App() {
 
   function AuthenticatedRoute({children}) {
     const isAuth = isUserLoggedIn()
-		if (isAuth) {
-			return children
-		}
-		return <Navigate to='/' />
+
+    if (isAuth) {
+      return children
+    }
+    return <Navigate to='/' />
   }
 	
 	const [isAuth, setIsAuth] = useState(isUserLoggedIn())

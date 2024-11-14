@@ -1,3 +1,4 @@
+
 // Claude AI used for styling
 
 import React, { useState, useEffect } from 'react';
@@ -28,7 +29,7 @@ const HeaderComponent = () => {
   useEffect(() => {
     fetchTaxRates();
   }, []);
-  
+
   function handleLogout() {
     logout();
     navigator('/login');
@@ -162,6 +163,7 @@ const HeaderComponent = () => {
                       type="number"
                       value={paymentAmount}
                       onChange={(e) => handleAmountChange(e.target.value)}
+
                       className="form-control"
                       step="0.01"
                       min={totalAmount}
