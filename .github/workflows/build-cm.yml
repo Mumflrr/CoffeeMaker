@@ -104,7 +104,7 @@ jobs:
         uses: engr-csc326-itrust/action-surefire-report@v1.02
 
       - name: Install bc
-        run: sudo apt-get install -y bc
+        run: apt-get install -y bc
         
       - name: Generate Test Badge
         if: ${{ always() }}
@@ -129,11 +129,11 @@ jobs:
           echo "Percentage: $PERCENTAGE"
           
           # Determine badge color based on percentage (simplified comparison)
-          if [ $(echo "$PERCENTAGE >= 90" | bc) -eq 1 ]; then
+          if [ $(echo "$PERCENTAGE >= 90" | bc) -l ]; then
               COLOR="brightgreen"
-          elif [ $(echo "$PERCENTAGE >= 80" | bc) -eq 1 ]; then
+          elif [ $(echo "$PERCENTAGE >= 80" | bc) -l ]; then
               COLOR="green"
-          elif [ $(echo "$PERCENTAGE >= 70" | bc) -eq 1 ]; then
+          elif [ $(echo "$PERCENTAGE >= 70" | bc) -l ]; then
               COLOR="yellow"
           else
               COLOR="red"
