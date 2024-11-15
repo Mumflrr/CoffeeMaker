@@ -126,20 +126,21 @@ jobs:
           echo "Percentage: $PERCENTAGE"
           
           # Determine badge color based on percentage (simplified comparison)
-          if (( $(echo "$PERCENTAGE >= 90.0" | tr -d '\n') )); then
+          PERCENTAGE_INT=$(awk "BEGIN { printf \"%.0f\", $PERCENTAGE }")
+          if (( $PERCENTAGE_INT >= 90 )); then
               COLOR="brightgreen"
-          elif (( $(echo "$PERCENTAGE >= 80.0" | tr -d '\n') )); then
+          elif (( $PERCENTAGE_INT >= 80 )); then
               COLOR="green"
-          elif (( $(echo "$PERCENTAGE >= 70.0" | tr -d '\n') )); then
+          elif (( $PERCENTAGE_INT >= 70 )); then
               COLOR="yellow"
           else
               COLOR="red"
           fi
 
           echo "Selected Color: $COLOR"
-          
+
           # Generate badge using shields.io
-          BADGE_URL="https://img.shields.io/badge/tests-${PERCENTAGE}%25-${COLOR}"
+          BADGE_URL="https://img.shields.io/badge/tests-${PERCENTAGE_INT}%25-${COLOR}"
           curl -o wolf-cafe-backend/badges/tests.svg "$BADGE_URL"
 
       - name: Commit and Push Badge
