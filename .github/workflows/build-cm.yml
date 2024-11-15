@@ -75,7 +75,7 @@ jobs:
         run: mysql -uroot -h docker -p${{ secrets.TEST_DB_PW }} -e 'SELECT version()'
       
       - name: Build CoffeeMaker with Maven
-        run: cd wolf-cafe-backend && mvn --batch-mode --update-snapshots clean test checkstyle:checkstyle
+        run: cd wolf-cafe-backend && mvn --batch-mode --update-snapshots clean test org.jacoco:jacoco-maven-plugin:report
 
       - name: Set up Python
         uses: actions/setup-python@v2
@@ -102,6 +102,9 @@ jobs:
       - name: Publish Test Report
         if: ${{ always() }}
         uses: engr-csc326-itrust/action-surefire-report@v1.02
+
+      - name: Install bc
+        run: sudo apt-get install -y bc
         
       - name: Generate Test Badge
         if: ${{ always() }}
@@ -118,15 +121,22 @@ jobs:
           PASSED=$((TOTAL_TESTS - FAILURES - ERRORS))
           PERCENTAGE=$(awk "BEGIN { printf \"%.1f\", ($PASSED / $TOTAL_TESTS) * 100 }")
           
-          # Determine badge color based on percentage
-          if (( $(echo "$PERCENTAGE >= 90" | bc -l) )); then
-            COLOR="brightgreen"
-          elif (( $(echo "$PERCENTAGE >= 80" | bc -l) )); then
-            COLOR="green"
-          elif (( $(echo "$PERCENTAGE >= 70" | bc -l) )); then
-            COLOR="yellow"
+          # Debug output
+          echo "Total Tests: $TOTAL_TESTS"
+          echo "Failures: $FAILURES"
+          echo "Errors: $ERRORS"
+          echo "Passed: $PASSED"
+          echo "Percentage: $PERCENTAGE"
+          
+          # Determine badge color based on percentage (simplified comparison)
+          if [ $(echo "$PERCENTAGE >= 90" | bc) -eq 1 ]; then
+              COLOR="brightgreen"
+          elif [ $(echo "$PERCENTAGE >= 80" | bc) -eq 1 ]; then
+              COLOR="green"
+          elif [ $(echo "$PERCENTAGE >= 70" | bc) -eq 1 ]; then
+              COLOR="yellow"
           else
-            COLOR="red"
+              COLOR="red"
           fi
           
           # Generate badge using shields.io
