@@ -76,6 +76,28 @@ jobs:
       
       - name: Build CoffeeMaker with Maven
         run: cd wolf-cafe-backend && mvn --batch-mode --update-snapshots clean test checkstyle:checkstyle
+        
+      - name: Set up Python
+        uses: actions/setup-python@v2
+        with:
+          python-version: '3.x'
+
+      - name: Generate Coverage Badges
+        run: |
+          python .github/workflows/generate_badge.py \
+            wolf-cafe-backend/target/site/jacoco/jacoco.csv \
+            .github/badges \
+            coverage.svg \
+            branches.svg \
+            true \
+            true \
+            quiet \
+            70 \
+            50 \
+            false \
+            false \
+            "100 90 80 70 60" \
+            "#4c1 #97ca00 #a4a61d #dfb317 #fe7d37 #e05d44"
 
       - name: Publish Test Report
         if: ${{ always() }}
