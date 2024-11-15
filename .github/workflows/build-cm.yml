@@ -76,7 +76,7 @@ jobs:
       
       - name: Build CoffeeMaker with Maven
         run: cd wolf-cafe-backend && mvn --batch-mode --update-snapshots clean test checkstyle:checkstyle
-        
+
       - name: Set up Python
         uses: actions/setup-python@v2
         with:
@@ -84,7 +84,7 @@ jobs:
 
       - name: Generate Coverage Badges
         run: |
-          python .github/workflows/generate_badge.py \
+          python .github/generate_badge.py \
             wolf-cafe-backend/target/site/jacoco/jacoco.csv \
             .github/badges \
             coverage.svg \
