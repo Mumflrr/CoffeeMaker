@@ -102,10 +102,7 @@ jobs:
       - name: Publish Test Report
         if: ${{ always() }}
         uses: engr-csc326-itrust/action-surefire-report@v1.02
-
-      - name: Install bc
-        run: apt-get install -y bc
-        
+  
       - name: Generate Test Badge
         if: ${{ always() }}
         run: |
@@ -129,15 +126,17 @@ jobs:
           echo "Percentage: $PERCENTAGE"
           
           # Determine badge color based on percentage (simplified comparison)
-          if [ $(echo "$PERCENTAGE >= 90" | bc) -l ]; then
+          if (( $(echo "$PERCENTAGE >= 90.0" | tr -d '\n') )); then
               COLOR="brightgreen"
-          elif [ $(echo "$PERCENTAGE >= 80" | bc) -l ]; then
+          elif (( $(echo "$PERCENTAGE >= 80.0" | tr -d '\n') )); then
               COLOR="green"
-          elif [ $(echo "$PERCENTAGE >= 70" | bc) -l ]; then
+          elif (( $(echo "$PERCENTAGE >= 70.0" | tr -d '\n') )); then
               COLOR="yellow"
           else
               COLOR="red"
           fi
+
+          echo "Selected Color: $COLOR"
           
           # Generate badge using shields.io
           BADGE_URL="https://img.shields.io/badge/tests-${PERCENTAGE}%25-${COLOR}"
