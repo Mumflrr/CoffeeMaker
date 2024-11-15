@@ -82,10 +82,15 @@ jobs:
         with:
           python-version: '3.x'
 
-      - name: Generate JaCoCo CSV
+      - name: Run Tests with JaCoCo
         run: |
           cd wolf-cafe-backend
-          mvn jacoco:report -Djacoco.formats=CSV
+          mvn clean verify jacoco:prepare-agent test
+        
+      - name: Generate JaCoCo Reports
+        run: |
+          cd wolf-cafe-backend
+          mvn jacoco:report
       
       - name: Check JaCoCo Report
         run: |
