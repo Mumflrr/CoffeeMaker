@@ -82,6 +82,16 @@ jobs:
         with:
           python-version: '3.x'
 
+      - name: Generate JaCoCo CSV
+        run: |
+          cd wolf-cafe-backend
+          mvn jacoco:report -Djacoco.formats=CSV
+      
+      - name: Check JaCoCo Report
+        run: |
+          ls -l wolf-cafe-backend/target/site/jacoco/
+          cat wolf-cafe-backend/target/site/jacoco/jacoco.csv
+
       - name: Generate Coverage Badges
         run: |
           python .github/generate_badge.py \
