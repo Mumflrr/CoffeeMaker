@@ -159,11 +159,22 @@ jobs:
           curl -o wolf-cafe-backend/badges/tests.svg "$BADGE_URL"
 
       - name: Commit and Push Badge
-        if: github.event_name == 'push' && github.ref != 'refs/heads/main'
+        if: github.event_name == 'push'
         run: |
+          # commit the tests badge
           cd wolf-cafe-backend
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
           git add badges/tests.svg
           git commit -m "Update test coverage badge" || echo "No changes to commit"
+
+          # commit the coverage badges
+          cd ..
+
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+
+          git add .github/badges/*.svg
+          git commit -m "Update coverage badges [skip ci]" || echo "No changes to commit"
+
           git push origin HEAD:${{ github.ref }}
