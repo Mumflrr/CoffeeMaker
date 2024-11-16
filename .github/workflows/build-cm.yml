@@ -125,7 +125,9 @@ jobs:
           echo "Branch Coverage: $BRANCH_COVERAGE%"
 
           # Check thresholds without using bc
-          if (( STATEMENT_COVERAGE < 70 )) || (( BRANCH_COVERAGE < 50 )); then
+          STATEMENT_COVERAGE_INT=$(awk "BEGIN { printf \"%.0f\", $STATEMENT_COVERAGE }"
+          BRANCH_COVERAGE_INT=$(awk "BEGIN { printf \"%.0f\", $BRANCH_COVERAGE }"
+          if (( $STATEMENT_COVERAGE_INT < 70 )) || (( $BRANCH_COVERAGE_INT < 50 )); then
             echo "Coverage thresholds not met: Statement ($STATEMENT_COVERAGE%) or Branch ($BRANCH_COVERAGE%)."
             exit 1
           else
