@@ -116,10 +116,10 @@ jobs:
       - name: Enforce Coverage Thresholds
         run: |
           # Extract statement coverage from coverage.svg
-          STATEMENT_COVERAGE=$(grep -oP '>(\d+(\.\d+)?)%' path/to/coverage.svg | head -1 | grep -oP '\d+(\.\d+)?')
+          STATEMENT_COVERAGE=$(grep -oP '>(\d+(\.\d+)?)%' .github/badges/coverage.svg | head -1 | grep -oP '\d+(\.\d+)?')
 
           # Extract branch coverage from branches.svg
-          BRANCH_COVERAGE=$(grep -oP '>(\d+(\.\d+)?)%' path/to/branches.svg | head -1 | grep -oP '\d+(\.\d+)?')
+          BRANCH_COVERAGE=$(grep -oP '>(\d+(\.\d+)?)%' .github/badges/branches.svg | head -1 | grep -oP '\d+(\.\d+)?')
 
           echo "Statement Coverage: $STATEMENT_COVERAGE%"
           echo "Branch Coverage: $BRANCH_COVERAGE%"
