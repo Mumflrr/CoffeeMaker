@@ -113,6 +113,25 @@ jobs:
             false \
             "100 90 80 70 60" \
             "#4c1 #97ca00 #a4a61d #dfb317 #fe7d37 #e05d44"
+      - name: Enforce Coverage Thresholds
+        run: |
+          # Path to the JaCoCo CSV report
+          COVERAGE_FILE="wolf-cafe-backend/target/site/jacoco/jacoco.csv"
+  
+          # Parse statement and branch coverage
+          STATEMENT_COVERAGE=$(awk -F',' '$1=="TOTAL" {print $4}' "$COVERAGE_FILE" | sed 's/%//')
+          BRANCH_COVERAGE=$(awk -F',' '$1=="TOTAL" {print $5}' "$COVERAGE_FILE" | sed 's/%//')
+    
+          echo "Statement Coverage: ${STATEMENT_COVERAGE}%"
+          echo "Branch Coverage: ${BRANCH_COVERAGE}%"
+    
+          # Fail if statement coverage is less than 70% or branch coverage is less than 50%
+          if (( $(echo "$STATEMENT_COVERAGE < 70" | bc -l) )) || (( $(echo "$BRANCH_COVERAGE < 50" | bc -l) )); then
+              echo "❌ Insufficient coverage: Statement ${STATEMENT_COVERAGE}% (min 70%), Branch ${BRANCH_COVERAGE}% (min 50%)"
+              exit 1
+          fi
+    
+          echo "✅ Coverage thresholds met."
 
       - name: Publish Test Report
         if: ${{ always() }}
