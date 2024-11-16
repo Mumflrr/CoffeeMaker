@@ -115,23 +115,24 @@ jobs:
             "#4c1 #97ca00 #a4a61d #dfb317 #fe7d37 #e05d44"
       - name: Enforce Coverage Thresholds
         run: |
-          # Path to the JaCoCo CSV report
-          COVERAGE_FILE="wolf-cafe-backend/target/site/jacoco/jacoco.csv"
-  
-          # Parse statement and branch coverage
-          STATEMENT_COVERAGE=$(awk -F',' '$1=="TOTAL" {print $4}' "$COVERAGE_FILE" | sed 's/%//')
-          BRANCH_COVERAGE=$(awk -F',' '$1=="TOTAL" {print $5}' "$COVERAGE_FILE" | sed 's/%//')
-    
-          echo "Statement Coverage: ${STATEMENT_COVERAGE}%"
-          echo "Branch Coverage: ${BRANCH_COVERAGE}%"
-    
-          # Fail if statement coverage is less than 70% or branch coverage is less than 50%
+          # Extract statement coverage from coverage.svg
+          STATEMENT_COVERAGE=$(grep -oP '>(\d+(\.\d+)?)%' path/to/coverage.svg | head -1 | grep -oP '\d+(\.\d+)?')
+
+          # Extract branch coverage from branches.svg
+          BRANCH_COVERAGE=$(grep -oP '>(\d+(\.\d+)?)%' path/to/branches.svg | head -1 | grep -oP '\d+(\.\d+)?')
+
+          echo "Statement Coverage: $STATEMENT_COVERAGE%"
+          echo "Branch Coverage: $BRANCH_COVERAGE%"
+
+          # Check thresholds
           if (( $(echo "$STATEMENT_COVERAGE < 70" | bc -l) )) || (( $(echo "$BRANCH_COVERAGE < 50" | bc -l) )); then
-              echo "❌ Insufficient coverage: Statement ${STATEMENT_COVERAGE}% (min 70%), Branch ${BRANCH_COVERAGE}% (min 50%)"
-              exit 1
+            echo "Coverage thresholds not met: Statement ($STATEMENT_COVERAGE%) or Branch ($BRANCH_COVERAGE%)."
+            exit 1
+          else
+            echo "Coverage thresholds met."
           fi
-    
-          echo "✅ Coverage thresholds met."
+
+
 
       - name: Publish Test Report
         if: ${{ always() }}
