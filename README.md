@@ -3,7 +3,7 @@
 ## Coverage Status
 ### Backend
 ![Branches](.github/badges/branches.svg)
-![Jacoco](.github/badges/jacoco.svg)
+![Coverage](.github/badges/coverage.svg)
 ### Test Status
 [![Test Status](/wolf-cafe-backend/badges/tests.svg)](badges/tests.svg)
 
