@@ -124,8 +124,8 @@ jobs:
           echo "Statement Coverage: $STATEMENT_COVERAGE%"
           echo "Branch Coverage: $BRANCH_COVERAGE%"
 
-          # Check thresholds
-          if (( $(echo "$STATEMENT_COVERAGE < 70" | bc -l) )) || (( $(echo "$BRANCH_COVERAGE < 50" | bc -l) )); then
+          # Check thresholds without using bc
+          if (( STATEMENT_COVERAGE < 70 )) || (( BRANCH_COVERAGE < 50 )); then
             echo "Coverage thresholds not met: Statement ($STATEMENT_COVERAGE%) or Branch ($BRANCH_COVERAGE%)."
             exit 1
           else
