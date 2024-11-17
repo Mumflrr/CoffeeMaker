@@ -11,8 +11,10 @@ import ListRecipesComponent from './components/ListRecipesComponent'
 import OrderFulfillmentComponent from './components/OrderFulfillmentComponent'
 import { isUserLoggedIn } from './services/AuthService'
 import { isAdminUser, isUserLoggedIn } from './services/AuthService'
+import { isUserLoggedIn, isAdminUser } from './services/AuthService'
 import { CartProvider } from './components/CartContext'
 import AdminDashboard from './components/AdminDashboard'
+import CustomerOrders from './components/CustomerOrders'
 
 function App() {
 
@@ -34,7 +36,6 @@ function App() {
 		<BrowserRouter>
 			<HeaderComponent />
 			<Routes>
-			  <Route path='/dashboard' element = { <AuthenticatedRoute><AdminDashboard /></AuthenticatedRoute> }></Route>
 				<Route path='/' element={isAuth ? <Navigate to='/makerecipes' /> : <LoginComponent />}></Route>
 				<Route path='/register' element={<RegisterComponent />}></Route>
 				<Route path='/login' element={<LoginComponent />}></Route>
@@ -43,6 +44,7 @@ function App() {
 				<Route path='/inventory' element = { <AuthenticatedRoute><NewInventory /></AuthenticatedRoute> }></Route>
 				<Route path='/order-fulfillment' element = { <AuthenticatedRoute><OrderFulfillmentComponent /></AuthenticatedRoute> }></Route>
 				<Route path='/dashboard' element = { isAdmin ? <AuthenticatedRoute><AdminDashboard /></AuthenticatedRoute> : <Navigate to='/' /> }></Route>
+				<Route path='/orders' element = { <AuthenticatedRoute><CustomerOrders /></AuthenticatedRoute> }></Route>
 			</Routes>
 			<FooterComponent />
 		</BrowserRouter>

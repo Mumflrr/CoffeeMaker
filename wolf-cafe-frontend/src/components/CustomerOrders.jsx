@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import axios from 'axios';
+import { getCustomerOrders } from '../services/OrderService';
 
 const CustomerOrders = () => {
   const [orders, setOrders] = useState([]);
 
   useEffect(() => {
     // Replace with your API endpoint to fetch orders for the logged-in user
-    axios.get('/api/orders')
+    getCustomerOrders()
       .then(response => {
         setOrders(response.data);
       })
@@ -18,7 +18,7 @@ const CustomerOrders = () => {
   return (
     <div>
       <h1>My Orders</h1>
-      <table>
+      <table className='table table-bordered tabled-striped'>
         <thead>
           <tr>
             <th>Recipe Name</th>
