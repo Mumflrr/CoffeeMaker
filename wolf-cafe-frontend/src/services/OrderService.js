@@ -7,5 +7,5 @@ export const getAllOrders = () => axios.get(REST_API_BASE_URL)
 
 export const getCustomerOrders = () => {
     const username = getLoggedInUser()
-    return axios.get(REST_API_BASE_URL + `/${username}`)
+    return axios.get(REST_API_BASE_URL + `/customer/username/${username}`)
 }

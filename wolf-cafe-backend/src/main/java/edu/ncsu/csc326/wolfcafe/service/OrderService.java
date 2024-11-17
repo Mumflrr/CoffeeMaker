@@ -49,4 +49,12 @@ public interface OrderService {
      * @return a list of order DTOs
      */
     List<OrderDto> getOrdersByCustomerId(Long customerId);
+
+    /**
+     * Retrieves all orders placed by the customer with the specified username.
+     * 
+     * @param username the username of the customer whose orders are to be retrieved
+     * @return a list of order DTOs
+     */
+    List<OrderDto> getOrdersByUsername(String username);
 }
