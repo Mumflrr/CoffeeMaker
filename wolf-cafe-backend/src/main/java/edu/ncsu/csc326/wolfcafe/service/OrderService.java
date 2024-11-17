@@ -41,4 +41,12 @@ public interface OrderService {
      * @param orderId the ID of the order to be updated
      */
     void fulfillOrder(Long orderId);
+
+    /**
+     * Retrieves all orders placed by the customer with the specified ID.
+     *
+     * @param customerId the ID of the customer whose orders are to be retrieved
+     * @return a list of order DTOs
+     */
+    List<OrderDto> getOrdersByCustomerId(Long customerId);
 }
