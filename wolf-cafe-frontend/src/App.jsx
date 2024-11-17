@@ -8,7 +8,8 @@ import LoginComponent from './components/LoginComponent'
 import NewInventory from './components/NewInventoryComponent'
 import NewRecipe from './components/NewRecipeComponent'
 import ListRecipesComponent from './components/ListRecipesComponent'
-import { isAdminUser, isUserLoggedIn } from './services/AuthService'
+import OrderFulfillmentComponent from './components/OrderFulfillmentComponent'
+import { isUserLoggedIn } from './services/AuthService'
 import { CartProvider } from './components/CartContext'
 import AdminDashboard from './components/AdminDashboard'
 
@@ -16,12 +17,11 @@ function App() {
 
   function AuthenticatedRoute({children}) {
     const isAuth = isUserLoggedIn()
-    
+
     if (isAuth) {
       return children
     }
     return <Navigate to='/' />
-
   }
 	
 	const [isAuth, setIsAuth] = useState(isUserLoggedIn())
@@ -40,6 +40,7 @@ function App() {
 				<Route path='/recipes' element = { <AuthenticatedRoute><NewRecipe /></AuthenticatedRoute> }></Route>
 				<Route path='/inventory' element = { <AuthenticatedRoute><NewInventory /></AuthenticatedRoute> }></Route>
 				<Route path='/dashboard' element = { isAdmin ? <AuthenticatedRoute><AdminDashboard /></AuthenticatedRoute> : <Navigate to='/' /> }></Route>
+				<Route path='/order-fulfillment' element = { <AuthenticatedRoute><OrderFulfillmentComponent /></AuthenticatedRoute> }></Route>
 			</Routes>
 			<FooterComponent />
 		</BrowserRouter>
