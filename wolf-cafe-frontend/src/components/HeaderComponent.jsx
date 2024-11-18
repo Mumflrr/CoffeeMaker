@@ -230,7 +230,7 @@ const HeaderComponent = () => {
               <NavLink to='/makerecipes' className='nav-link'>Order Items</NavLink>
             </li>
             <li className='nav-item'>
-              <NavLink to='/' className='nav-link'>My Orders</NavLink>
+              <NavLink to='/orders' className='nav-link'>My Orders</NavLink>
             </li>
           </ul>
         );

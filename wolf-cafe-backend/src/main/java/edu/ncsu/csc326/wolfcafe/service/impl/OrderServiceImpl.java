@@ -109,5 +109,31 @@ public class OrderServiceImpl implements OrderService{
                 .orElseThrow(() -> new IllegalArgumentException("Order not found"));
         return OrderMapper.mapToOrderDto(order);
     }
+
+    @Override
+    public List<OrderDto> getOrdersByCustomerId(Long customerId) {
+        User customer = userRepository.findById(customerId)
+                .orElseThrow(() -> new IllegalArgumentException("Customer not found"));
+        List<Order> orders = orderRepository.findAll().stream()
+                .filter(order -> order.getCustomer().equals(customer))
+                .collect(Collectors.toList());
+
+        return orders.stream()
+                .map(OrderMapper::mapToOrderDto)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<OrderDto> getOrdersByUsername(String username) {
+        User customer = userRepository.findByUsername(username)
+                .orElseThrow(() -> new IllegalArgumentException("Customer not found"));
+        List<Order> orders = orderRepository.findAll().stream()
+                .filter(order -> order.getCustomer().equals(customer))
+                .collect(Collectors.toList());
+
+        return orders.stream()
+                .map(OrderMapper::mapToOrderDto)
+                .collect(Collectors.toList());
+    }
     
 }

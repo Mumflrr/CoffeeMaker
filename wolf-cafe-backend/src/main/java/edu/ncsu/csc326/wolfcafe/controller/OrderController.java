@@ -94,4 +94,29 @@ public class OrderController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
+
+    @GetMapping("/customer/{customerId}")
+    @PreAuthorize("hasRole('CUSTOMER')")
+    public ResponseEntity<List<OrderDto>> getOrdersByCustomerId(@PathVariable Long customerId) {
+        try {
+            List<OrderDto> orders = orderService.getOrdersByCustomerId(customerId);
+            return ResponseEntity.ok(orders);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+        }
+    }
+
+    @GetMapping("/customer/username/{username}")
+    public ResponseEntity<List<OrderDto>> getOrdersByUsername(@PathVariable String username) {
+        try {
+            List<OrderDto> orders = orderService.getOrdersByUsername(username);
+            return ResponseEntity.ok(orders);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+        }
+    }
 }
