@@ -49,7 +49,6 @@ public class TaxRateController {
      * Gets the current active tax rate
      * @return the current tax rate
      */
-    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/current")
     public ResponseEntity<Double> getCurrentTaxRate() {
         try {
