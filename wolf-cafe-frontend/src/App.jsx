@@ -9,10 +9,11 @@ import NewInventory from './components/NewInventoryComponent'
 import NewRecipe from './components/NewRecipeComponent'
 import ListRecipesComponent from './components/ListRecipesComponent'
 import OrderFulfillmentComponent from './components/OrderFulfillmentComponent'
-import { isUserLoggedIn, isAdminUser } from './services/AuthService'
+import { isUserLoggedIn, isAdminUser, isCustomerUser, isStaffUser } from './services/AuthService'
 import { CartProvider } from './components/CartContext'
 import AdminDashboard from './components/AdminDashboard'
 import CustomerOrders from './components/CustomerOrders'
+import AllOrdersComponent from './components/AllOrdersComponent'
 
 function App() {
 
@@ -29,6 +30,10 @@ function App() {
 
 	const [isAdmin, setIsAdmin] = useState(isAdminUser())
 
+	const [isCustomer, setIsCustomer] = useState(isCustomerUser())
+
+	const [isStaff, setIsStaff] = useState(isStaffUser())
+
   return (
     <CartProvider>
 		<BrowserRouter>
@@ -38,11 +43,12 @@ function App() {
 				<Route path='/register' element={<RegisterComponent />}></Route>
 				<Route path='/login' element={<LoginComponent />}></Route>
 				<Route path='/makerecipes' element = { <AuthenticatedRoute><ListRecipesComponent /></AuthenticatedRoute> }></Route>
-				<Route path='/recipes' element = { <AuthenticatedRoute><NewRecipe /></AuthenticatedRoute> }></Route>
-				<Route path='/inventory' element = { <AuthenticatedRoute><NewInventory /></AuthenticatedRoute> }></Route>
+				<Route path='/recipes' element = { isStaff ? <AuthenticatedRoute><NewRecipe /></AuthenticatedRoute> : <Navigate to='/' />}></Route>
+				<Route path='/inventory' element = { isStaff ? <AuthenticatedRoute><NewInventory /></AuthenticatedRoute> : <Navigate to='/' />}></Route>
 				<Route path='/dashboard' element = { isAdmin ? <AuthenticatedRoute><AdminDashboard /></AuthenticatedRoute> : <Navigate to='/' /> }></Route>
-				<Route path='/order-fulfillment' element = { <AuthenticatedRoute><OrderFulfillmentComponent /></AuthenticatedRoute> }></Route>
-				<Route path='/orders' element = { <AuthenticatedRoute><CustomerOrders /></AuthenticatedRoute> }></Route>
+				<Route path='/order-fulfillment' element = { isStaff ? <AuthenticatedRoute><OrderFulfillmentComponent /></AuthenticatedRoute> : <Navigate to='/' />}></Route>
+				<Route path='/orders' element = { isCustomer ? <AuthenticatedRoute><CustomerOrders /></AuthenticatedRoute> : <Navigate to='/' />}></Route>
+				<Route path='/order-history' element = { isStaff ? <AuthenticatedRoute><AllOrdersComponent /></AuthenticatedRoute> : <Navigate to='/' />}></Route>
 			</Routes>
 			<FooterComponent />
 		</BrowserRouter>
