@@ -50,6 +50,7 @@ public class TaxRateController {
      * @return the current tax rate
      */
     @GetMapping("/current")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CUSTOMER', 'STAFF')")
     public ResponseEntity<Double> getCurrentTaxRate() {
         try {
             double currentRate = taxService.getCurrentTaxRate();
