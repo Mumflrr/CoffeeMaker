@@ -230,7 +230,7 @@ const HeaderComponent = () => {
               <NavLink to='/inventory' className='nav-link'>Inventory Management</NavLink>
             </li>
             <li className='nav-item'>
-              <NavLink to='/' className='nav-link'>Order History</NavLink>
+              <NavLink to='/order-history' className='nav-link'>Order History</NavLink>
             </li>
           </ul>
         );
