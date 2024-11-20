@@ -38,7 +38,7 @@ public class IngredientController {
     }
   
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public ResponseEntity<?> createIngredient ( @RequestBody final IngredientDto ingredientDto ) {
         try {
             final IngredientDto savedIngredientDto = ingredientService.createIngredient( ingredientDto );
@@ -85,7 +85,7 @@ public class IngredientController {
      * @return the deleted ingredient
      */
     @DeleteMapping ( "/{type}" )
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<?> deleteIngredientByType ( @PathVariable final String type ) {
         try {
             ingredientService.deleteIngredientByIngredientType( type );

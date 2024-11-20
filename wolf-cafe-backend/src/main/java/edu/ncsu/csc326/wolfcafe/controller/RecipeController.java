@@ -40,7 +40,7 @@ public class RecipeController {
      * @return JSON representation of all recipes
      */
     @GetMapping
-    @PreAuthorize("hasRole('STAFF')")
+    @PreAuthorize("hasAnyRole('STAFF', 'CUSTOMER')")
     public List<RecipeDto> getRecipes () {
         return recipeService.getAllRecipes();
     }
@@ -69,7 +69,7 @@ public class RecipeController {
      *         the inventory, or an error if it could not be
      */
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public ResponseEntity<RecipeDto> createRecipe ( @RequestBody final RecipeDto recipeDto ) {
         if ( recipeService.isDuplicateName( recipeDto.getName() ) ) {
             return new ResponseEntity<>( recipeDto, HttpStatus.CONFLICT );
@@ -101,14 +101,14 @@ public class RecipeController {
      *         does not exist
      */
     @DeleteMapping ( "{id}" )
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<String> deleteRecipe ( @PathVariable ( "id" ) final Long recipeId ) {
         recipeService.deleteRecipe( recipeId );
         return ResponseEntity.ok( "Recipe deleted successfully." );
     }
 
     @PutMapping ( "{id}" )
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public ResponseEntity< ? > updateRecipe ( @PathVariable ( "id" ) final Long id,
             @RequestBody final RecipeDto recipeDto ) {
 

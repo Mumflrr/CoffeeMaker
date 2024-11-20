@@ -50,7 +50,7 @@ public class MakeRecipeController {
 		 * @return The change the customer is due if successful
 		 */
 	@PostMapping("/{name}")
-	@PreAuthorize("hasRole('CUSTOMER')")
+	@PreAuthorize("hasAnyRole('CUSTOMER','STAFF','ADMIN')")
 	public ResponseEntity<?> makeRecipe(@PathVariable("name") String recipeName, @RequestBody Integer amtPaid) {
 		// Get the recipe
 		RecipeDto toPurchase = recipeService.getRecipeByName(recipeName);
