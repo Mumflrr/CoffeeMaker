@@ -9,3 +9,11 @@ export const getCustomerOrders = () => {
     const username = getLoggedInUser()
     return axios.get(REST_API_BASE_URL + `/customer/username/${username}`)
 }
+
+export const createOrder = (customerId, recipeIds) => {
+  return axios.post(REST_API_BASE_URL + `/username/${customerId}`, recipeIds);
+ }
+ 
+ export const fulfillOrder = (orderId) => {
+     return axios.put(`${BASE_REST_API_URL}/${orderId}/fulfill`);
+ };

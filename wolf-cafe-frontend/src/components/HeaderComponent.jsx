@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useNavigate } from 'react-router-dom';
-import { isUserLoggedIn, logout, getLoggedInRole } from '../services/AuthService';
+import { isUserLoggedIn, logout, getLoggedInRole, getLoggedInUser } from '../services/AuthService';
 import { useCart } from './CartContext';
 import { makeRecipe } from '../services/MakeRecipeService';
 import { getTaxRate } from '../services/TaxRateService';
 import { createOrder } from '../services/OrderService';
+import { getUserId } from '../services/UserService';
 
 const HeaderComponent = () => {
   const isAuth = isUserLoggedIn();
@@ -53,7 +54,7 @@ const HeaderComponent = () => {
   };
 
   const handleCustomTipChange = (value) => {
-    if (value != NaN) {
+    if (!isNaN(value)) {
       setCustomTip(value);
       setTipPercentage(0);
     }
@@ -63,7 +64,7 @@ const HeaderComponent = () => {
     if (customTip) {
       return parseFloat(customTip) || 0;
     }
-    return (subtotal * (tipPercentage / 100));
+    return (subtotal * ((tipPercentage - .001) / 100));
   };
   
   const handlePayment = async () => {
@@ -74,6 +75,7 @@ const HeaderComponent = () => {
         cart.map(item => item.name),
         paymentAmount
       );
+	  
 
       // If payment is successful, create the order
       if (paymentResponse.data >= 0) {
@@ -84,14 +86,30 @@ const HeaderComponent = () => {
         );
 
         // Create the order - the backend will identify the user from the auth token
-        await createOrder(null, recipeIds);
+		const name = getLoggedInUser();
+		
+		const id = await getUserId(name).then((response) => {
+			return response.data.id
+		}).catch((error) => {
+			console.log(error)
+			setMessage(error.response?.data)
+		})
+		
+        await createOrder(name, recipeIds).then(() => {
+			setMessage("Order Successful")
+		}).catch((error) => {
+			console.log(error)
+			setMessage(error.response?.data)
+		})
+		
 
         setMessage(`Payment successful! Your change is $${paymentResponse.data.toFixed(2)}`);
         clearCart();
         setTimeout(() => setIsCartOpen(false), 2000);
       }
     } catch (error) {
-      setMessage(`Error: ${error.response?.data || 'Something went wrong'}`);
+		console.log(error)
+      setMessage(`Error: ${error.response?.data}`);
     } finally {
       setIsProcessing(false);
     }
@@ -182,7 +200,7 @@ const HeaderComponent = () => {
                   </div>
                   <button
                     onClick={handlePayment}
-                    disabled={isProcessing || paymentAmount < totalAmount}
+                    disabled={isProcessing || paymentAmount < totalAmount || isNaN(paymentAmount)}
                     className="btn btn-primary w-100"
                   >
                     {isProcessing ? 'Processing...' : 'Pay'}
