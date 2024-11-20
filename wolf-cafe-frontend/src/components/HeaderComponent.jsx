@@ -1,13 +1,11 @@
-
-// Claude AI used for styling
-
 import React, { useState, useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useNavigate } from 'react-router-dom';
 import { isUserLoggedIn, logout, getLoggedInRole } from '../services/AuthService';
 import { useCart } from './CartContext';
 import { makeRecipe } from '../services/MakeRecipeService';
-import { getTaxRate } from '../services/TaxRateService'; 
+import { getTaxRate } from '../services/TaxRateService';
+import { createOrder } from '../services/OrderService';
 
 const HeaderComponent = () => {
   const isAuth = isUserLoggedIn();
@@ -21,10 +19,10 @@ const HeaderComponent = () => {
   const [tipPercentage, setTipPercentage] = useState(15);
   const [customTip, setCustomTip] = useState('');
   const [taxRate, setTaxRate] = useState({
-      id: 1,
-      rate: 0.0,
-      active: true
-    });
+    id: 1,
+    rate: 0.0,
+    active: true
+  });
   
   useEffect(() => {
     fetchTaxRates();
@@ -55,11 +53,10 @@ const HeaderComponent = () => {
   };
 
   const handleCustomTipChange = (value) => {
-	
-	if (value != NaN) {
-		setCustomTip(value);
-		setTipPercentage(0);
-	}
+    if (value != NaN) {
+      setCustomTip(value);
+      setTipPercentage(0);
+    }
   };
 
   const calculateTipAmount = (subtotal) => {
@@ -72,13 +69,27 @@ const HeaderComponent = () => {
   const handlePayment = async () => {
     setIsProcessing(true);
     try {
-      const response = await makeRecipe(
-        cart.map(item => item.name), 
+      // First process the payment
+      const paymentResponse = await makeRecipe(
+        cart.map(item => item.name),
         paymentAmount
       );
-      setMessage(`Payment successful! Your change is $${response.data.toFixed(2)}`);
-      clearCart();
-      setTimeout(() => setIsCartOpen(false), 2000);
+
+      // If payment is successful, create the order
+      if (paymentResponse.data >= 0) {
+        // Extract recipe IDs from cart items
+        const recipeIds = cart.flatMap((recipe, index) => 
+          // Repeat the recipe ID based on the quantity in cartAmounts
+          Array(cartAmounts[index]).fill(recipe.id)
+        );
+
+        // Create the order - the backend will identify the user from the auth token
+        await createOrder(null, recipeIds);
+
+        setMessage(`Payment successful! Your change is $${paymentResponse.data.toFixed(2)}`);
+        clearCart();
+        setTimeout(() => setIsCartOpen(false), 2000);
+      }
     } catch (error) {
       setMessage(`Error: ${error.response?.data || 'Something went wrong'}`);
     } finally {
@@ -92,6 +103,7 @@ const HeaderComponent = () => {
     }
   };
   
+  // ... rest of the component remains exactly the same ...
   const renderCartModal = () => {
     if (!isCartOpen) return null;
 
@@ -163,7 +175,6 @@ const HeaderComponent = () => {
                       type="number"
                       value={paymentAmount}
                       onChange={(e) => handleAmountChange(e.target.value)}
-
                       className="form-control"
                       step="0.01"
                       min={totalAmount}
