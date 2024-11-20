@@ -115,7 +115,7 @@ public class RecipeControllerTest {
      */
     @Test
     @Transactional
-    @WithMockUser(username = "admin", roles = "ADMIN")
+    @WithMockUser(username = "staff", roles = "STAFF")
     public void testGetRecipes () throws Exception {
         final RecipeDto recipeDto = new RecipeDto( 0L, "Mocha", 200 );
 
