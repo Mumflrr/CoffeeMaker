@@ -31,7 +31,7 @@ public class IngredientController {
     private IngredientService ingredientService;
 
     @GetMapping
-    @PreAuthorize("hasRole('STAFF', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('STAFF', 'ADMIN')")
     public ResponseEntity<?> getIngredients () {
         final List<IngredientDto> ingredientDtos = ingredientService.getAllIngredients();
         return ResponseEntity.ok( ingredientDtos );
@@ -51,7 +51,7 @@ public class IngredientController {
     }
 
     @PutMapping ( "/{type}" )
-    @PreAuthorize("hasRole('STAFF', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('STAFF', 'ADMIN')")
     public ResponseEntity<?> updateIngredientByType ( @PathVariable final String type, @RequestBody final IngredientDto ingredientDto ) {
         try {
             final IngredientDto updatedIngredientDto = ingredientService.updateIngredientByIngredientType( type, ingredientDto );
@@ -67,7 +67,7 @@ public class IngredientController {
      * Bulk update many ingredients at once
      */
     @PutMapping
-    @PreAuthorize("hasRole('STAFF', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('STAFF', 'ADMIN')")
     public ResponseEntity<?> updateIngredients ( @RequestBody final IngredientDto[] ingredientDtos ) {
         try {
             final IngredientDto[] updatedIngredientDtos = ingredientService.updateMultipleIngredients( List.of( ingredientDtos ) );
