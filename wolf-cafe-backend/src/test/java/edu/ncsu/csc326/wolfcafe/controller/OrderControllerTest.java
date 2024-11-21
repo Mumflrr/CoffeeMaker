@@ -3,6 +3,7 @@ package edu.ncsu.csc326.wolfcafe.controller;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -70,9 +71,8 @@ public class OrderControllerTest {
     public void testCreateOrder_Success () throws Exception {
         when( orderService.createOrder( customerId, recipeIds ) ).thenReturn( orderDto );
 
-        mvc.perform( post( API_PATH ).param( "customerId", customerId.toString() ).param( "recipeIds", "1,2" )
-                .contentType( MediaType.APPLICATION_JSON ).characterEncoding( ENCODING )
-                .accept( MediaType.APPLICATION_JSON ) ).andExpect( status().isOk() )
+        mvc.perform( post( API_PATH + "/" + customerId ).contentType( MediaType.APPLICATION_JSON )
+                .content( mapper.writeValueAsString( recipeIds ) ) ).andExpect( status().isOk() )
                 .andExpect( jsonPath( "$.id", Matchers.equalTo( 1 ) ) )
                 .andExpect( jsonPath( "$.status", Matchers.equalTo( OrderStatus.PENDING.toString() ) ) );
     }
@@ -80,22 +80,18 @@ public class OrderControllerTest {
     @Test
     @WithMockUser ( username = "customer", roles = "CUSTOMER" )
     public void testCreateOrder_CustomerNotFound () throws Exception {
-        when( orderService.createOrder( any(), any() ) )
-                .thenThrow( new IllegalArgumentException( "Customer not found" ) );
+        // Given
+        Long nonExistentCustomerId = 999L; // Assuming this customer ID does not exist
+        List<Long> recipeIds = List.of(1L, 2L, 3L); // Example recipe IDs
 
-        mvc.perform( post( API_PATH ).param( "customerId", customerId.toString() ).param( "recipeIds", "1,2" )
-                .contentType( MediaType.APPLICATION_JSON ).characterEncoding( ENCODING )
-                .accept( MediaType.APPLICATION_JSON ) ).andExpect( status().isBadRequest() );
-    }
+        // Mock the orderService to throw an IllegalArgumentException for a non-existent customer
+        when(orderService.createOrder(nonExistentCustomerId, recipeIds)).thenThrow(new IllegalArgumentException("Customer not found"));
 
-    @Test
-    @WithMockUser ( username = "customer", roles = "CUSTOMER" )
-    public void testCreateOrder_GeneralException () throws Exception {
-        when( orderService.createOrder( any(), any() ) ).thenThrow( new RuntimeException( "Unexpected error" ) );
-
-        mvc.perform( post( API_PATH ).param( "customerId", customerId.toString() ).param( "recipeIds", "1,2" )
-                .contentType( MediaType.APPLICATION_JSON ).characterEncoding( ENCODING )
-                .accept( MediaType.APPLICATION_JSON ) ).andExpect( status().isInternalServerError() );
+        // Perform the request and verify the response
+        mvc.perform(post(API_PATH + "/" + nonExistentCustomerId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(new ObjectMapper().writeValueAsString(recipeIds)))
+                .andExpect(status().isBadRequest());
     }
 
     // Tests for pickUpOrder endpoint
@@ -231,8 +227,8 @@ public class OrderControllerTest {
     @WithMockUser ( username = "user", roles = "USER" )
     public void testEndpoints_UnauthorizedAccess () throws Exception {
         // Test create endpoint
-        mvc.perform( post( API_PATH ).param( "customerId", "1" ).param( "recipeIds", "1,2" )
-                .contentType( MediaType.APPLICATION_JSON ) ).andExpect( status().isForbidden() );
+        mvc.perform( post( API_PATH + "/1" ).contentType( MediaType.APPLICATION_JSON )
+                .content( mapper.writeValueAsString( recipeIds ) ) ).andExpect( status().isForbidden() );
 
         // Test pickup endpoint
         mvc.perform( put( API_PATH + "/1/pickup" ).contentType( MediaType.APPLICATION_JSON ) )

@@ -7,10 +7,12 @@ import edu.ncsu.csc326.wolfcafe.entity.Ingredient;
 import edu.ncsu.csc326.wolfcafe.entity.Order;
 import edu.ncsu.csc326.wolfcafe.entity.OrderStatus;
 import edu.ncsu.csc326.wolfcafe.entity.Recipe;
+import edu.ncsu.csc326.wolfcafe.entity.TaxRate;
 import edu.ncsu.csc326.wolfcafe.entity.User;
 import edu.ncsu.csc326.wolfcafe.repository.IngredientRepository;
 import edu.ncsu.csc326.wolfcafe.repository.OrderRepository;
 import edu.ncsu.csc326.wolfcafe.repository.RecipeRepository;
+import edu.ncsu.csc326.wolfcafe.repository.TaxRateRepository;
 import edu.ncsu.csc326.wolfcafe.repository.UserRepository;
 import edu.ncsu.csc326.wolfcafe.service.IngredientService;
 import edu.ncsu.csc326.wolfcafe.service.MakeRecipeService;
@@ -54,6 +56,9 @@ class OrderServiceTest {
 
     @Autowired
     private OrderService orderService;
+
+    @MockBean
+    private TaxRateRepository taxRateRepository;
 
     private User customer;
     private List<Recipe> recipes;
@@ -106,6 +111,11 @@ class OrderServiceTest {
         when(userRepository.findById(CUSTOMER_ID)).thenReturn(Optional.of(customer));
         when(recipeRepository.findAllById(RECIPE_IDS)).thenReturn(recipes);
         when(orderRepository.save(any(Order.class))).thenReturn(order);
+
+        TaxRate taxRate = new TaxRate();
+        taxRate.setId(1L);
+        taxRate.setRate(7.0);
+        when(taxRateRepository.findById(1L)).thenReturn(Optional.of(taxRate));
 
         OrderDto result = orderService.createOrder(CUSTOMER_ID, RECIPE_IDS);
 
