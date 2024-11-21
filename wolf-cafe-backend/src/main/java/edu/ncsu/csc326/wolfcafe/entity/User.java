@@ -9,6 +9,8 @@ import lombok.Setter;
 import java.util.Collection;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+
 /**
  * System user.
  */
@@ -37,6 +39,7 @@ public class User {
     private Collection<Role> roles;
 
     @OneToMany(mappedBy = "customer")
+    @JsonManagedReference(value = "user-order")
     private List<Order> orders;
 
 }

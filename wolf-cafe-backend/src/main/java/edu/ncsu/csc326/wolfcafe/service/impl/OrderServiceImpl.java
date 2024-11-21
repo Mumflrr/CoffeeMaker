@@ -1,5 +1,6 @@
 package edu.ncsu.csc326.wolfcafe.service.impl;
 
+import java.util.HashMap;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -13,10 +14,12 @@ import edu.ncsu.csc326.wolfcafe.entity.TaxRate;
 import edu.ncsu.csc326.wolfcafe.entity.User;
 import edu.ncsu.csc326.wolfcafe.mapper.OrderMapper;
 import edu.ncsu.csc326.wolfcafe.mapper.RecipeMapper;
+import edu.ncsu.csc326.wolfcafe.repository.IngredientRepository;
 import edu.ncsu.csc326.wolfcafe.repository.OrderRepository;
 import edu.ncsu.csc326.wolfcafe.repository.RecipeRepository;
 import edu.ncsu.csc326.wolfcafe.repository.TaxRateRepository;
 import edu.ncsu.csc326.wolfcafe.repository.UserRepository;
+import edu.ncsu.csc326.wolfcafe.service.IngredientService;
 import edu.ncsu.csc326.wolfcafe.service.MakeRecipeService;
 import edu.ncsu.csc326.wolfcafe.service.OrderService;
 import lombok.AllArgsConstructor;
@@ -32,6 +35,7 @@ public class OrderServiceImpl implements OrderService{
     private  RecipeRepository recipeRepository;
     private MakeRecipeService makeRecipeService;
     private TaxRateRepository taxRateRepository;
+    private IngredientRepository ingredientRepository;
 
     @Override
     public OrderDto createOrder(Long customerId, List<Long> recipeIds) {
@@ -40,14 +44,34 @@ public class OrderServiceImpl implements OrderService{
         .orElseThrow(()-> new IllegalArgumentException("Customer not found"));
 
         // Fetch the recipes
-        List<Recipe> recipes = recipeRepository.findAllById(recipeIds);
-        if (recipes.size() != recipeIds.size()){
-            throw new IllegalArgumentException("One or more recipes not found");
+        List<Recipe> recipes = recipeIds.stream()
+                .map(recipeId -> recipeRepository.findById(recipeId)
+                        .orElseThrow(() -> new IllegalArgumentException("Recipe not found")))
+                .collect(Collectors.toList());
+        
+        if (recipes.size() != recipeIds.size()) {
+            throw new IllegalArgumentException("Some recipes not found");
         }
         
         long taxRateId = 1;
         TaxRate taxRate = taxRateRepository.findById(taxRateId)
                 .orElseThrow(() -> new IllegalArgumentException("Tax rate not found"));
+
+        // Check if there are enough ingredients to make the recipes
+        HashMap<String, Integer> ingredientQuantities = new HashMap<>();
+        ingredientRepository.findAll().forEach(ingredient -> {
+            ingredientQuantities.put(ingredient.getIngredientType(), ingredient.getAmount());
+        });
+
+        for (Recipe recipe : recipes) {
+            recipe.getIngredients().forEach((ingredientName, amountNeeded) -> {
+                if (ingredientQuantities.get(ingredientName) == null || ingredientQuantities.get(ingredientName) < amountNeeded) {
+                    throw new IllegalStateException("Not enough ingredients to make the recipe");
+                }
+
+                ingredientQuantities.put(ingredientName, ingredientQuantities.get(ingredientName) - amountNeeded);
+            });
+        }
 
         // Create the order
         Order order = new Order();

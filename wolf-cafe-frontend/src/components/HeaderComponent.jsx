@@ -70,15 +70,15 @@ const HeaderComponent = () => {
   const handlePayment = async () => {
     setIsProcessing(true);
     try {
-      // First process the payment
-      const paymentResponse = await makeRecipe(
-        cart.map(item => item.name),
-        paymentAmount
-      );
-	  
+      // Check to make sure the payment amount is a number, greater than or equal to the total amount, and not NaN
+      if (isNaN(paymentAmount) || paymentAmount < getTotalAmount()) {
+        throw new Error('Invalid payment amount');
+      }
+
+      const paymentResponse = paymentAmount - getTotalAmount();
 
       // If payment is successful, create the order
-      if (paymentResponse.data >= 0) {
+      if (paymentResponse >= 0) {
         // Extract recipe IDs from cart items
         const recipeIds = cart.flatMap((recipe, index) => 
           // Repeat the recipe ID based on the quantity in cartAmounts
@@ -86,29 +86,56 @@ const HeaderComponent = () => {
         );
 
         // Create the order - the backend will identify the user from the auth token
-		const name = getLoggedInUser();
-		
-		const id = await getUserId(name).then((response) => {
-			return response.data.id
-		}).catch((error) => {
-			console.log(error)
-			setMessage(error.response?.data)
-		})
-		
-        await createOrder(id, recipeIds).then(() => {
-			setMessage("Order Successful")
-		}).catch((error) => {
-			console.log(error)
-			setMessage(error.response?.data)
-		})
-		
+        const name = getLoggedInUser();
+        
+        const id = await getUserId(name).then((response) => {
+          return response.data.id
+        }).catch((error) => {
+          setMessage(error.response?.data || 'Error getting user ID');
+          return
+        })
 
-        setMessage(`Payment successful! Your change is $${paymentResponse.data.toFixed(2)}`);
+        if (!id) {
+          return;
+        }
+      
+        const orderSuccess = await createOrder(id, recipeIds).then(() => {
+          console.log("Order Successful");
+          setMessage("Order Successful");
+          return true;
+        }).catch((error) => {
+          console.log(error);
+          setMessage(error.response?.data || 'Error creating order');
+          return false;
+        });
+
+        if (!orderSuccess) {
+          return;
+        }
+
+        // create a new list of recipes with the same number of instances as the quantity in the cart
+        // For example, say in the cart we have recipe 1 and in cartAmounts, we have a quantity of 3,
+        // then the result array will look like [1, 1, 1]
+        const recipes = cart.flatMap((recipe, index) =>
+          Array(cartAmounts[index]).fill(recipe)
+        );
+        
+        // Make all the recipes in the cart
+        for (const recipe of recipes) {
+          await makeRecipe(recipe.name, recipe.price).then(() => {
+            console.log(`Made ${recipe.name}`);
+          }).catch((error) => {
+            console.log(error);
+            setMessage(error.response?.data || `Error making ${recipe.name}`);
+          });
+        }
+		
+        setMessage(`Payment successful! Your change is $${paymentResponse.toFixed(2)}`);
         clearCart();
-        setTimeout(() => setIsCartOpen(false), 2000);
+        setTimeout(() => setIsCartOpen(false), 5000);
       }
     } catch (error) {
-		console.log(error)
+		  console.log(error)
       setMessage(`Error: ${error.response?.data}`);
     } finally {
       setIsProcessing(false);

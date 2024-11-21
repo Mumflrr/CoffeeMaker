@@ -5,6 +5,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import java.util.List;
+
+import com.fasterxml.jackson.annotation.JsonBackReference;
+
 import java.time.*;
 /**
  * .The taxrate
@@ -22,6 +25,7 @@ public class Order {
     
     @ManyToOne // Changed from @ManyToMany
     @JoinColumn(name = "customer_id") // Add join column
+    @JsonBackReference(value = "user-order")
     private User customer;
     
     @ManyToMany
