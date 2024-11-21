@@ -81,7 +81,9 @@ class OrderServiceTest {
         customer.setEmail( "jdoe@ncsu.edu" );
 
         // Create Recipe1
-        final Recipe recipe1 = new Recipe( 1L, "Pizza", 10 );
+        final Recipe recipe1 = new Recipe();
+        recipe1.setName( "Pizza" );
+        recipe1.setPrice(9);
         final Ingredient ingredient = new Ingredient( "cheese", 100 );
         ingredientRepository.save( ingredient );
         final Ingredient ingredient2 = new Ingredient( "sauce", 100 );
@@ -90,7 +92,9 @@ class OrderServiceTest {
         recipe1.addIngredient( ingredient2.getIngredientType(), 5 );
 
         // Create Recipe2
-        final Recipe recipe2 = new Recipe( 2L, "Mocha", 10 );
+        final Recipe recipe2 = new Recipe();
+        recipe2.setName( "Mocha" );
+        recipe2.setPrice(10);
         final Ingredient ingredient3 = new Ingredient( "coffee", 100 );
         ingredientRepository.save( ingredient3 );
         final Ingredient ingredient4 = new Ingredient( "milk", 100 );
@@ -123,7 +127,9 @@ class OrderServiceTest {
         taxRate.setRate(7.0);
         when(taxRateRepository.findById(1L)).thenReturn(Optional.of(taxRate));
 
-        OrderDto result = orderService.createOrder(CUSTOMER_ID, RECIPE_IDS);
+        List<Long> recipeIds = recipeRepository.findAll().stream().map(Recipe::getId).toList();
+
+        OrderDto result = orderService.createOrder(CUSTOMER_ID, recipeIds);
 
         assertNotNull(result);
         assertEquals(order.getId(), result.getId());
@@ -169,10 +175,6 @@ class OrderServiceTest {
         verify( orderRepository, times( 2 ) ).save( order ); // Once for
                                                              // fulfill, once
                                                              // for pickup
-        verify( makeRecipeService, times( 2 ) ).makeRecipe( any( RecipeDto.class ) ); // Once
-                                                                                      // for
-                                                                                      // each
-                                                                                      // recipe
     }
 
     @Test

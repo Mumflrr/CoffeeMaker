@@ -29,13 +29,13 @@ public class OrderController {
     private final OrderService orderService;
 
     @PostMapping("/{customerId}")
-    @PreAuthorize("hasRole('CUSTOMER')")
-    public ResponseEntity<OrderDto> createOrder(@PathVariable Long customerId, @RequestBody List<Long> recipeIds) {
+    @PreAuthorize("hasAnyRole('CUSTOMER', 'STAFF', 'ADMIN')")
+    public ResponseEntity<?> createOrder(@PathVariable Long customerId, @RequestBody List<Long> recipeIds) {
         try {
             OrderDto orderDto = orderService.createOrder(customerId, recipeIds);
             return ResponseEntity.ok(orderDto);
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(null);
+            return ResponseEntity.badRequest().body(e.getMessage());
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
         }
@@ -109,6 +109,7 @@ public class OrderController {
     }
 
     @GetMapping("/customer/username/{username}")
+    @PreAuthorize("hasRole('CUSTOMER')")
     public ResponseEntity<List<OrderDto>> getOrdersByUsername(@PathVariable String username) {
         try {
             List<OrderDto> orders = orderService.getOrdersByUsername(username);
