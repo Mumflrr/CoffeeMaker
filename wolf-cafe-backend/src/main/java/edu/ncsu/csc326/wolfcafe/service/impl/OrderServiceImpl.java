@@ -46,7 +46,7 @@ public class OrderServiceImpl implements OrderService{
         // Fetch the recipes
         List<Recipe> recipes = recipeIds.stream()
                 .map(recipeId -> recipeRepository.findById(recipeId)
-                        .orElseThrow(() -> new IllegalArgumentException("Recipe not found")))
+                        .orElseThrow(() -> new IllegalArgumentException("Recipe not found with ID: " + recipeId)))
                 .collect(Collectors.toList());
         
         if (recipes.size() != recipeIds.size()) {

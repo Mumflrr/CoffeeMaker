@@ -44,7 +44,7 @@ public class Recipe {
     @CollectionTable(name = "recipes_ingredients", joinColumns = @JoinColumn(name = "recipe_id"))
     @MapKeyColumn(name = "ingredient_name")
     @Column(name = "amount")
-    private Map<String, Integer> ingredients;
+    private Map<String, Integer> ingredients = new HashMap<>();
 
     @ManyToMany(mappedBy = "recipes")
     private List<Order> orders;
