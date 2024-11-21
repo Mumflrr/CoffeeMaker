@@ -113,11 +113,11 @@ const OrderFulfillment = () => {
                                     <td>${order.total?.toFixed(2)}</td>
                                     <td>
                                         <button
-                                            className={`btn ${order.status === 'FULFILLED' ? 'btn-secondary' : 'btn-success'}`}
+                                            className={`btn ${order.status === 'FULFILLED' || order.status === 'PICKED_UP' ? 'btn-secondary' : 'btn-success'}`}
                                             onClick={() => handleFulfillOrder(order.id)}
-                                            disabled={order.status === 'FULFILLED'}
+                                            disabled={order.status === 'FULFILLED' || order.status === 'PICKED_UP'}
                                         >
-                                            {order.status === 'FULFILLED' ? 'Fulfilled' : 'Fulfill Order'}
+                                            {order.status === 'FULFILLED' || order.status === 'PICKED_UP' ? 'Fulfilled' : 'Fulfill Order'}
                                         </button>
                                     </td>
                                 </tr>
