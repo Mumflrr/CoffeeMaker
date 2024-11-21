@@ -15,13 +15,25 @@ const CustomerOrders = () => {
       });
   }, []);
 
+  const getOrderStatusColor = status => {
+    switch (status) {
+      case 'PENDING':
+        return 'bg-warning text-dark';
+      case 'FULFILLED':
+        return 'bg-success text-white';
+      default:
+        return 'bg-secondary text-white';
+    }
+  }
+
   return (
     <div>
       <h1>My Orders</h1>
       <table className='table table-bordered tabled-striped'>
         <thead>
           <tr>
-            <th>Recipe Name</th>
+            <th>Order ID</th>
+            <th>Items ordered</th>
             <th>Price Paid</th>
             <th>Order Status</th>
           </tr>
@@ -29,9 +41,10 @@ const CustomerOrders = () => {
         <tbody>
           {orders.map(order => (
             <tr key={order.id}>
-              <td>{order.recipeName}</td>
-              <td>{order.pricePaid}</td>
-              <td>{order.status}</td>
+              <td>{order.id}</td>
+              <td>{order.items.map(item => item.name).join(', ')}</td>
+              <td>${order.total?.toFixed(2)}</td>
+              <td className={getOrderStatusColor(order.status)}>{order.status}</td>
             </tr>
           ))}
         </tbody>

@@ -77,6 +77,26 @@ public class UserController {
     }
 
     /**
+     * Get user by username
+     * @param username
+     * @return ResponseEntity containing the requested user if found
+     */
+    @GetMapping ( "/username/{username}" )
+    @PreAuthorize ( "hasAnyRole('ADMIN', 'CUSTOMER')" )
+    public ResponseEntity< ? > getUserByUsername ( @PathVariable ( "username" ) final String username ) {
+        try {
+            final UserDto user = userService.getUserByUsername( username );
+            if ( user == null ) {
+                return new ResponseEntity<>( "User not found", HttpStatus.NOT_FOUND );
+            }
+            return new ResponseEntity<UserDto>( user, HttpStatus.OK );
+        }
+        catch ( final Exception e ) {
+            return new ResponseEntity<>( e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR );
+        }
+    }
+
+    /**
      * REST API method to create a new user
      *
      * @param registerDto

@@ -22,7 +22,7 @@ const ListRecipesComponent = () => {
 
   return (
     <div className="container">
-      <h2 className="text-center my-4">Welcome to Coffee Maker!</h2>
+      <h2 className="text-center my-4">Welcome to WolfCafe!</h2>
       <div className="row">
         {recipes.map(recipe => (
           <div key={recipe.id} className="col-md-4 mb-4">

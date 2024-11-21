@@ -95,7 +95,7 @@ const HeaderComponent = () => {
 			setMessage(error.response?.data)
 		})
 		
-        await createOrder(name, recipeIds).then(() => {
+        await createOrder(id, recipeIds).then(() => {
 			setMessage("Order Successful")
 		}).catch((error) => {
 			console.log(error)

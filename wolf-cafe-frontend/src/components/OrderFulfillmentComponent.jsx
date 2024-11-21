@@ -99,7 +99,7 @@ const OrderFulfillment = () => {
                             orders.map((order) => (
                                 <tr key={order.id}>
                                     <td>{order.id}</td>
-                                    <td>{order.customerId}</td>
+                                    <td>{order.customer.id}</td>
                                     <td>
                                         <span className={`badge ${getStatusBadgeClass(order.status)} rounded-pill`}>
                                             {order.status}
@@ -107,14 +107,10 @@ const OrderFulfillment = () => {
                                     </td>
                                     <td>
                                         <ul className="list-unstyled mb-0">
-                                            {order.recipes?.map((recipe) => (
-                                                <li key={recipe.id} className="mb-1">
-                                                    • {recipe.name}
-                                                </li>
-                                            ))}
+                                            {order.items.map(item => item.name).join(', ')}
                                         </ul>
                                     </td>
-                                    <td>${order.totalPrice?.toFixed(2)}</td>
+                                    <td>${order.total?.toFixed(2)}</td>
                                     <td>
                                         <button
                                             className={`btn ${order.status === 'FULFILLED' ? 'btn-secondary' : 'btn-success'}`}

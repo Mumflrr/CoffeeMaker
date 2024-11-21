@@ -28,9 +28,9 @@ import java.util.List;
 public class OrderController {
     private final OrderService orderService;
 
-    @PostMapping
+    @PostMapping("/{customerId}")
     @PreAuthorize("hasRole('CUSTOMER')")
-    public ResponseEntity<OrderDto> createOrder(@RequestParam Long customerId, @RequestParam List<Long> recipeIds) {
+    public ResponseEntity<OrderDto> createOrder(@PathVariable Long customerId, @RequestBody List<Long> recipeIds) {
         try {
             OrderDto orderDto = orderService.createOrder(customerId, recipeIds);
             return ResponseEntity.ok(orderDto);
