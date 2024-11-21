@@ -32,6 +32,7 @@ export const getLoggedInRole = () => {
     return role
 }
 
+
 export const logout = () => {
     localStorage.clear()
     sessionStorage.clear()
@@ -40,6 +41,16 @@ export const logout = () => {
 export const isAdminUser = () => {
     let role = sessionStorage.getItem('role')
     return role != null && role == 'ROLE_ADMIN';
+}
+
+export const isStaffUser = () => {
+    let role = sessionStorage.getItem('role')
+    return role != null && role == 'ROLE_STAFF';
+}
+
+export const isCustomerUser = () => {
+    let role = sessionStorage.getItem('role')
+    return role != null && role == 'ROLE_CUSTOMER';
 }
 
 export const deleteUsersAPICall = (id) => axios.delete(AUTH_REST_API_BASE_URL + `/user/${id}`)

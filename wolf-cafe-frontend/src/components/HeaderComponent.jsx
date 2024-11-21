@@ -1,11 +1,12 @@
-// CLAUDE AI HELPED WITH STYLING (eg. what to put in classname for styles)
-
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useNavigate } from 'react-router-dom';
-import { isUserLoggedIn, logout, getLoggedInRole } from '../services/AuthService';
+import { isUserLoggedIn, logout, getLoggedInRole, getLoggedInUser } from '../services/AuthService';
 import { useCart } from './CartContext';
 import { makeRecipe } from '../services/MakeRecipeService';
+import { getTaxRate } from '../services/TaxRateService';
+import { createOrder } from '../services/OrderService';
+import { getUserId } from '../services/UserService';
 
 const HeaderComponent = () => {
   const isAuth = isUserLoggedIn();
@@ -16,6 +17,17 @@ const HeaderComponent = () => {
   const [message, setMessage] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
   const [reloadComponent, setReloadComponent] = useState(false);
+  const [tipPercentage, setTipPercentage] = useState(15);
+  const [customTip, setCustomTip] = useState('');
+  const [taxRate, setTaxRate] = useState({
+    id: 1,
+    rate: 0.0,
+    active: true
+  });
+  
+  useEffect(() => {
+    fetchTaxRates();
+  }, []);
 
   function handleLogout() {
     logout();
@@ -23,33 +35,101 @@ const HeaderComponent = () => {
   }
   
   function removeItem(recipe) {
-	setReloadComponent(false);
-	removeFromCart(recipe);
-	setReloadComponent(true);
+    setReloadComponent(false);
+    removeFromCart(recipe);
+    setReloadComponent(true);
   }
+  
+  function fetchTaxRates() {
+    getTaxRate().then((response) => {
+      setTaxRate({...taxRate, rate: response.data});
+    }).catch((error) => {
+      console.error(error);
+    })
+  }
+
+  const handleTipChange = (percentage) => {
+    setTipPercentage(percentage);
+    setCustomTip('');
+  };
+
+  const handleCustomTipChange = (value) => {
+    if (!isNaN(value)) {
+      setCustomTip(value);
+      setTipPercentage(0);
+    }
+  };
+
+  const calculateTipAmount = (subtotal) => {
+    if (customTip) {
+      return parseFloat(customTip) || 0;
+    }
+    return (subtotal * ((tipPercentage - .001) / 100));
+  };
   
   const handlePayment = async () => {
     setIsProcessing(true);
     try {
-      const response = await makeRecipe(
-        cart.map(item => item.name), 
+      // First process the payment
+      const paymentResponse = await makeRecipe(
+        cart.map(item => item.name),
         paymentAmount
       );
-      setMessage(`Payment successful! Your change is $${response.data.toFixed(2)}`);
-      clearCart();
-      setTimeout(() => setIsCartOpen(false), 2000);
+	  
+
+      // If payment is successful, create the order
+      if (paymentResponse.data >= 0) {
+        // Extract recipe IDs from cart items
+        const recipeIds = cart.flatMap((recipe, index) => 
+          // Repeat the recipe ID based on the quantity in cartAmounts
+          Array(cartAmounts[index]).fill(recipe.id)
+        );
+
+        // Create the order - the backend will identify the user from the auth token
+		const name = getLoggedInUser();
+		
+		const id = await getUserId(name).then((response) => {
+			return response.data.id
+		}).catch((error) => {
+			console.log(error)
+			setMessage(error.response?.data)
+		})
+		
+        await createOrder(id, recipeIds).then(() => {
+			setMessage("Order Successful")
+		}).catch((error) => {
+			console.log(error)
+			setMessage(error.response?.data)
+		})
+		
+
+        setMessage(`Payment successful! Your change is $${paymentResponse.data.toFixed(2)}`);
+        clearCart();
+        setTimeout(() => setIsCartOpen(false), 2000);
+      }
     } catch (error) {
-      setMessage(`Error: ${error.response?.data || 'Something went wrong'}`);
+		console.log(error)
+      setMessage(`Error: ${error.response?.data}`);
     } finally {
       setIsProcessing(false);
     }
   };
-
+  
+  const handleAmountChange = (amount) => {
+    if (!isNaN(amount)) {
+      setPaymentAmount(parseFloat(amount));
+    }
+  };
+  
+  // ... rest of the component remains exactly the same ...
   const renderCartModal = () => {
     if (!isCartOpen) return null;
 
-    const totalAmount = getTotalAmount();
-
+    const subtotal = getTotalAmount();
+    const taxAmount = subtotal * (taxRate.rate/100);
+    const tipAmount = calculateTipAmount(subtotal);
+    const totalAmount = subtotal + taxAmount + tipAmount;
+    
     return (
       <div className="modal d-block" tabIndex="-1" style={{backgroundColor: 'rgba(0,0,0,0.5)'}}>
         <div className="modal-dialog modal-dialog-centered">
@@ -74,13 +154,45 @@ const HeaderComponent = () => {
                     </div>
                   ))}
                   <hr />
-                  <p className="fw-bold">Total: ${totalAmount.toFixed(2)}</p>
+                  <p className="fw-bold">Subtotal: ${subtotal.toFixed(2)}</p>
+                  <p className="fw-bold">Tax: ${taxAmount.toFixed(2)}</p>
+                  
+                  {/* Tip Section */}
+                  <div className="mb-3">
+                    <p className="fw-bold mb-2">Tip:</p>
+                    <div className="btn-group w-100 mb-2">
+                      {[10, 15, 20].map((percent) => (
+                        <button
+                          key={percent}
+                          className={`btn ${tipPercentage === percent ? 'btn-primary' : 'btn-outline-primary'}`}
+                          onClick={() => handleTipChange(percent)}
+                        >
+                          {percent}%
+                        </button>
+                      ))}
+                    </div>
+                    <div className="input-group">
+                      <span className="input-group-text">Custom: $</span>
+                      <input
+                        type="number"
+                        value={customTip}
+                        onChange={(e) => handleCustomTipChange(e.target.value)}
+                        className="form-control"
+                        placeholder="Enter custom tip"
+                        min="0"
+                        step="0.01"
+                      />
+                    </div>
+                    <p className="mt-2">Tip amount: ${tipAmount.toFixed(2)}</p>
+                  </div>
+                  
+                  <p className="fw-bold">Total with Tax & Tip: ${totalAmount.toFixed(2)}</p>
                   <div className="input-group mb-3">
                     <span className="input-group-text">Payment amount: $</span>
                     <input
                       type="number"
                       value={paymentAmount}
-                      onChange={(e) => setPaymentAmount(parseFloat(e.target.value))}
+                      onChange={(e) => handleAmountChange(e.target.value)}
                       className="form-control"
                       step="0.01"
                       min={totalAmount}
@@ -88,7 +200,7 @@ const HeaderComponent = () => {
                   </div>
                   <button
                     onClick={handlePayment}
-                    disabled={isProcessing || paymentAmount < totalAmount}
+                    disabled={isProcessing || paymentAmount < totalAmount || isNaN(paymentAmount)}
                     className="btn btn-primary w-100"
                   >
                     {isProcessing ? 'Processing...' : 'Pay'}
@@ -127,7 +239,7 @@ const HeaderComponent = () => {
               <NavLink to='/makerecipes' className='nav-link'>Order Items</NavLink>
             </li>
             <li className='nav-item'>
-              <NavLink to='/' className='nav-link'>FullFill Orders</NavLink>
+              <NavLink to='/order-fulfillment' className='nav-link'>FullFill Orders</NavLink>
             </li>
             <li className='nav-item'>
               <NavLink to='/recipes' className='nav-link'>Recipe Management</NavLink>
@@ -135,9 +247,9 @@ const HeaderComponent = () => {
             <li className='nav-item'>
               <NavLink to='/inventory' className='nav-link'>Inventory Management</NavLink>
             </li>
-			<li className='nav-item'>
-			  <NavLink to='/' className='nav-link'>Order History</NavLink>
-			</li>
+            <li className='nav-item'>
+              <NavLink to='/order-history' className='nav-link'>Order History</NavLink>
+            </li>
           </ul>
         );
       case 'ROLE_CUSTOMER':
@@ -147,7 +259,7 @@ const HeaderComponent = () => {
               <NavLink to='/makerecipes' className='nav-link'>Order Items</NavLink>
             </li>
             <li className='nav-item'>
-              <NavLink to='/' className='nav-link'>My Orders</NavLink>
+              <NavLink to='/orders' className='nav-link'>My Orders</NavLink>
             </li>
           </ul>
         );

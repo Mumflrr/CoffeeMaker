@@ -1,6 +1,34 @@
 # WolfCafe
 ![Test Coverage](badges/tests.svg)
 
+## Coverage Status
+### Backend
+![Branches](.github/badges/branches.svg)
+![Statement](.github/badges/coverage.svg)
+### Test Status
+[![Test Status](/wolf-cafe-backend/badges/tests.svg)](badges/tests.svg)
+
+### Dependecies
+![Java](https://img.shields.io/badge/Java-21-orange)
+![Spring](https://img.shields.io/badge/Spring-3.2-green)
+![React](https://img.shields.io/badge/React-18.3.1-blue)
+![Vite](https://img.shields.io/badge/Vite-5.4.8-purple)
+
+## Features
+- ☕ Order Management
+- 👤 User Authentication
+- 📊 Sales Analytics
+- 🛒 Menu Management
+
+## About
+Wolf Cafe is a modern cafe management system built with Spring Boot and React.
+
+## Technology Stack
+- Backend: Java 21 with Spring Boot 3.2.5, Hibernate 6.4.4
+- Frontend: React + Vite + js 21.0.4
+- Database: MySQL 8.0.38
+- Testing: JUnit 5.11, jacoco 0.8.12
+
 ## Install Lombok
 Lombok is a library that lets us use annotations to automatically generate getters, setters, and constructors.  For Lombok to work in Eclipse (and other IDEs like IntelliJ or VS Code), you need to set up Lombok with the IDE in addition to including in the pom.xml file.
 

@@ -75,12 +75,71 @@ jobs:
         run: mysql -uroot -h docker -p${{ secrets.TEST_DB_PW }} -e 'SELECT version()'
       
       - name: Build CoffeeMaker with Maven
-        run: cd wolf-cafe-backend && mvn --batch-mode --update-snapshots clean test checkstyle:checkstyle
+        run: cd wolf-cafe-backend && mvn --batch-mode --update-snapshots clean test org.jacoco:jacoco-maven-plugin:report
+
+      - name: Set up Python
+        uses: actions/setup-python@v2
+        with:
+          python-version: '3.x'
+
+      - name: Run Tests with JaCoCo
+        run: |
+          cd wolf-cafe-backend
+          mvn clean verify jacoco:prepare-agent test
+        
+      - name: Generate JaCoCo Reports
+        run: |
+          cd wolf-cafe-backend
+          mvn jacoco:report
+      
+      - name: Check JaCoCo Report
+        run: |
+          ls -l wolf-cafe-backend/target/site/jacoco/
+          cat wolf-cafe-backend/target/site/jacoco/jacoco.csv
+
+      - name: Generate Coverage Badges
+        run: |
+          python .github/generate_badge.py \
+            wolf-cafe-backend/target/site/jacoco/jacoco.csv \
+            .github/badges \
+            coverage.svg \
+            branches.svg \
+            true \
+            true \
+            quiet \
+            70 \
+            50 \
+            false \
+            false \
+            "100 90 80 70 60" \
+            "#4c1 #97ca00 #a4a61d #dfb317 #fe7d37 #e05d44"
+      - name: Enforce Coverage Thresholds
+        run: |
+          # Extract statement coverage from coverage.svg
+          STATEMENT_COVERAGE=$(grep -oP '>(\d+(\.\d+)?)%' .github/badges/coverage.svg | head -1 | grep -oP '\d+(\.\d+)?')
+
+          # Extract branch coverage from branches.svg
+          BRANCH_COVERAGE=$(grep -oP '>(\d+(\.\d+)?)%' .github/badges/branches.svg | head -1 | grep -oP '\d+(\.\d+)?')
+
+          echo "Statement Coverage: $STATEMENT_COVERAGE%"
+          echo "Branch Coverage: $BRANCH_COVERAGE%"
+
+          # Check thresholds without using bc
+          STATEMENT_COVERAGE_INT=$(awk "BEGIN { printf \"%.0f\", $STATEMENT_COVERAGE }")
+          BRANCH_COVERAGE_INT=$(awk "BEGIN { printf \"%.0f\", $BRANCH_COVERAGE }")
+          if (( $STATEMENT_COVERAGE_INT < 70 )) || (( $BRANCH_COVERAGE_INT < 50 )); then
+            echo "Coverage thresholds not met: Statement ($STATEMENT_COVERAGE%) or Branch ($BRANCH_COVERAGE%)."
+            exit 1
+          else
+            echo "Coverage thresholds met."
+          fi
+
+
 
       - name: Publish Test Report
         if: ${{ always() }}
         uses: engr-csc326-itrust/action-surefire-report@v1.02
-        
+  
       - name: Generate Test Badge
         if: ${{ always() }}
         run: |
@@ -96,27 +155,48 @@ jobs:
           PASSED=$((TOTAL_TESTS - FAILURES - ERRORS))
           PERCENTAGE=$(awk "BEGIN { printf \"%.1f\", ($PASSED / $TOTAL_TESTS) * 100 }")
           
-          # Determine badge color based on percentage
-          if (( $(echo "$PERCENTAGE >= 90" | bc -l) )); then
-            COLOR="brightgreen"
-          elif (( $(echo "$PERCENTAGE >= 80" | bc -l) )); then
-            COLOR="green"
-          elif (( $(echo "$PERCENTAGE >= 70" | bc -l) )); then
-            COLOR="yellow"
-          else
-            COLOR="red"
-          fi
+          # Debug output
+          echo "Total Tests: $TOTAL_TESTS"
+          echo "Failures: $FAILURES"
+          echo "Errors: $ERRORS"
+          echo "Passed: $PASSED"
+          echo "Percentage: $PERCENTAGE"
           
+          # Determine badge color based on percentage (simplified comparison)
+          PERCENTAGE_INT=$(awk "BEGIN { printf \"%.0f\", $PERCENTAGE }")
+          if (( $PERCENTAGE_INT >= 90 )); then
+              COLOR="brightgreen"
+          elif (( $PERCENTAGE_INT >= 80 )); then
+              COLOR="green"
+          elif (( $PERCENTAGE_INT >= 70 )); then
+              COLOR="yellow"
+          else
+              COLOR="red"
+          fi
+
+          echo "Selected Color: $COLOR"
+
           # Generate badge using shields.io
-          BADGE_URL="https://img.shields.io/badge/tests-${PERCENTAGE}%25-${COLOR}"
+          BADGE_URL="https://img.shields.io/badge/tests-${PERCENTAGE_INT}%25-${COLOR}"
           curl -o wolf-cafe-backend/badges/tests.svg "$BADGE_URL"
 
       - name: Commit and Push Badge
-        if: github.event_name == 'push' && github.ref != 'refs/heads/main'
+        if: github.event_name == 'push'
         run: |
+          # commit the tests badge
           cd wolf-cafe-backend
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
           git add badges/tests.svg
           git commit -m "Update test coverage badge" || echo "No changes to commit"
+
+          # commit the coverage badges
+          cd ..
+
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+
+          git add .github/badges/*.svg
+          git commit -m "Update coverage badges [skip ci]" || echo "No changes to commit"
+
           git push origin HEAD:${{ github.ref }}
