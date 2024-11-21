@@ -1,5 +1,4 @@
 # WolfCafe
-![Test Coverage](badges/tests.svg)
 
 ## Coverage Status
 ### Backend
