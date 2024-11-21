@@ -175,10 +175,6 @@ class OrderServiceTest {
         verify( orderRepository, times( 2 ) ).save( order ); // Once for
                                                              // fulfill, once
                                                              // for pickup
-        verify( makeRecipeService, times( 2 ) ).makeRecipe( any( RecipeDto.class ) ); // Once
-                                                                                      // for
-                                                                                      // each
-                                                                                      // recipe
     }
 
     @Test

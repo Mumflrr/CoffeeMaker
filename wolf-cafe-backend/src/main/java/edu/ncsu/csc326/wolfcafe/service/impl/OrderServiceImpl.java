@@ -114,12 +114,6 @@ public class OrderServiceImpl implements OrderService{
         if (order.getStatus() != OrderStatus.PENDING) {
             throw new IllegalStateException("Order is not in the PENDING status");
         }
-        //fullfill each recipe in the order
-        for( Recipe recipe : order.getRecipes()){
-            RecipeDto recipeDto = RecipeMapper.mapToRecipeDto(recipe);
-            makeRecipeService.makeRecipe(recipeDto);
-        }
-        
 
         order.setStatus(OrderStatus.FULFILLED);
         order.setFulfillmentTime(LocalDateTime.now());
