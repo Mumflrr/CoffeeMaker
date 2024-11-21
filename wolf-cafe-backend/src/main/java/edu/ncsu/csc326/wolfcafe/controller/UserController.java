@@ -82,7 +82,7 @@ public class UserController {
      * @return ResponseEntity containing the requested user if found
      */
     @GetMapping ( "/username/{username}" )
-    @PreAuthorize ( "hasAnyRole('ADMIN', 'CUSTOMER')" )
+    @PreAuthorize ( "hasAnyRole('ADMIN', 'CUSTOMER', 'STAFF')" )
     public ResponseEntity< ? > getUserByUsername ( @PathVariable ( "username" ) final String username ) {
         try {
             final UserDto user = userService.getUserByUsername( username );
