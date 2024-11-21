@@ -1,10 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { getAllOrders } from '../services/OrderService';
 
-import { Pie, Bar, Line } from 'react-chartjs-2';
-import { BarElement, Chart, ArcElement, CategoryScale, LinearScale, PointElement, LineElement } from 'chart.js';
+import { Pie, Bar } from 'react-chartjs-2';
+import { 
+  BarElement, Chart, ArcElement, CategoryScale, 
+  LinearScale, PointElement, LineElement, Title, Tooltip, Legend 
+} from 'chart.js';
 
-Chart.register(BarElement, ArcElement, CategoryScale, LinearScale, PointElement, LineElement);
+Chart.register(BarElement, ArcElement, CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend);
 
 
 const AllOrdersComponent = () => {
@@ -31,10 +34,6 @@ const AllOrdersComponent = () => {
     }
   }
 
-  // Display a pie chart of all the recipes ordered
-  // Display a bar chart of all orders by the price paid
-  // Display a line chart of all orders by the order status
-
   // Get all the items ordered in the orders
   const recipes = orders.flatMap(order => order.items.map(item => item.name));
   const recipeCounts = recipes.reduce((acc, recipe) => {
@@ -42,29 +41,21 @@ const AllOrdersComponent = () => {
     return acc;
   }, {});
 
+  const getRandomColor = () => {
+    const letters = '0123456789ABCDEF';
+    let color = '#';
+    for (let i = 0; i < 6; i++) {
+      color += letters[Math.floor(Math.random() * 16)];
+    }
+    return color;
+  };
+
   const pieData = {
-    labels: Object.keys(recipeCounts),
+    labels: Array.from(Object.keys(recipeCounts)),
     datasets: [
       {
-        label: 'Orders by Recipe',
         data: Object.values(recipeCounts),
-        backgroundColor: [
-          'rgba(255, 99, 132, 0.2)',
-          'rgba(54, 162, 235, 0.2)',
-          'rgba(255, 206, 86, 0.2)',
-          'rgba(75, 192, 192, 0.2)',
-          'rgba(153, 102, 255, 0.2)',
-          'rgba(255, 159, 64, 0.2)',
-        ],
-        borderColor: [
-          'rgba(255, 99, 132, 1)',
-          'rgba(54, 162, 235, 1)',
-          'rgba(255, 206, 86, 1)',
-          'rgba(75, 192, 192, 1)',
-          'rgba(153, 102, 255, 1)',
-          'rgba(255, 159, 64, 1)',
-        ],
-        borderWidth: 1,
+        backgroundColor: Object.keys(recipeCounts).map(() => getRandomColor()),
       },
     ],
   };
@@ -85,7 +76,7 @@ const AllOrdersComponent = () => {
   return (
     <div className="container text-center">
       <h2 className="my-4">Order Data Visualizations</h2>
-      <div className="row">
+      <div className="row justify-content-center">
         <div className="col-md-6 d-flex flex-column align-items-center">
           <h4>Orders by Price Paid</h4>
           <div className="flex-grow-1 w-75">
