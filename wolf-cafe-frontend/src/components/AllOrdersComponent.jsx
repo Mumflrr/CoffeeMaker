@@ -69,7 +69,6 @@ const AllOrdersComponent = () => {
     ],
   };
 
-
   const barData = {
     labels: orders.map(order => order.id),
     datasets: [
@@ -82,7 +81,7 @@ const AllOrdersComponent = () => {
       },
     ],
   };
-
+  
   return (
     <div className="container text-center">
       <h2 className="my-4">Order Data Visualizations</h2>
