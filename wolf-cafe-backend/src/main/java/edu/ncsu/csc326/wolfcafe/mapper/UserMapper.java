@@ -16,6 +16,7 @@ public class UserMapper {
      */
     public static UserDto mapToUserDto ( final User user ) {
         final UserDto dto = new UserDto();
+        dto.setId( user.getId() );
         dto.setName( user.getName() );
         dto.setUsername( user.getUsername() );
         dto.setEmail( user.getEmail() );

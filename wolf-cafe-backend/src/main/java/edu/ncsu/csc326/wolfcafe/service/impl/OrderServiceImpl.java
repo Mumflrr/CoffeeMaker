@@ -9,11 +9,13 @@ import edu.ncsu.csc326.wolfcafe.dto.RecipeDto;
 import edu.ncsu.csc326.wolfcafe.entity.Order;
 import edu.ncsu.csc326.wolfcafe.entity.OrderStatus;
 import edu.ncsu.csc326.wolfcafe.entity.Recipe;
+import edu.ncsu.csc326.wolfcafe.entity.TaxRate;
 import edu.ncsu.csc326.wolfcafe.entity.User;
 import edu.ncsu.csc326.wolfcafe.mapper.OrderMapper;
 import edu.ncsu.csc326.wolfcafe.mapper.RecipeMapper;
 import edu.ncsu.csc326.wolfcafe.repository.OrderRepository;
 import edu.ncsu.csc326.wolfcafe.repository.RecipeRepository;
+import edu.ncsu.csc326.wolfcafe.repository.TaxRateRepository;
 import edu.ncsu.csc326.wolfcafe.repository.UserRepository;
 import edu.ncsu.csc326.wolfcafe.service.MakeRecipeService;
 import edu.ncsu.csc326.wolfcafe.service.OrderService;
@@ -29,6 +31,7 @@ public class OrderServiceImpl implements OrderService{
     private  UserRepository userRepository;
     private  RecipeRepository recipeRepository;
     private MakeRecipeService makeRecipeService;
+    private TaxRateRepository taxRateRepository;
 
     @Override
     public OrderDto createOrder(Long customerId, List<Long> recipeIds) {
@@ -41,14 +44,18 @@ public class OrderServiceImpl implements OrderService{
         if (recipes.size() != recipeIds.size()){
             throw new IllegalArgumentException("One or more recipes not found");
         }
+        
+        long taxRateId = 1;
+        TaxRate taxRate = taxRateRepository.findById(taxRateId)
+                .orElseThrow(() -> new IllegalArgumentException("Tax rate not found"));
 
         // Create the order
         Order order = new Order();
         order.setCustomer(customer);
         order.setRecipes(recipes);
         order.setSubtotal(recipes.stream().mapToDouble(Recipe::getPrice).sum());
-        order.setTaxAmount(order.getSubtotal() * 0.07); // Assuming a 7% tax rate
-        order.setTipAmount(0.0); // No tip for now
+        order.setTaxAmount(order.getSubtotal() * taxRate.getRate() / 100);
+        order.setTipAmount(order.getTipAmount()); // No tip for now
         order.setTotal(order.getSubtotal() + order.getTaxAmount() + order.getTipAmount());
         order.setStatus(OrderStatus.PENDING);
         order.setCreatedDateTime(LocalDateTime.now());

@@ -32,6 +32,7 @@ export const getLoggedInRole = () => {
     return role
 }
 
+
 export const logout = () => {
     localStorage.clear()
     sessionStorage.clear()
