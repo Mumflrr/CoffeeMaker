@@ -31,14 +31,14 @@ public class IngredientController {
     private IngredientService ingredientService;
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('STAFF', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('STAFF')")
     public ResponseEntity<?> getIngredients () {
         final List<IngredientDto> ingredientDtos = ingredientService.getAllIngredients();
         return ResponseEntity.ok( ingredientDtos );
     }
   
     @PostMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
+    @PreAuthorize("hasAnyRole('STAFF')")
     public ResponseEntity<?> createIngredient ( @RequestBody final IngredientDto ingredientDto ) {
         try {
             final IngredientDto savedIngredientDto = ingredientService.createIngredient( ingredientDto );
@@ -51,7 +51,7 @@ public class IngredientController {
     }
 
     @PutMapping ( "/{type}" )
-    @PreAuthorize("hasAnyRole('STAFF', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('STAFF')")
     public ResponseEntity<?> updateIngredientByType ( @PathVariable final String type, @RequestBody final IngredientDto ingredientDto ) {
         try {
             final IngredientDto updatedIngredientDto = ingredientService.updateIngredientByIngredientType( type, ingredientDto );
@@ -67,7 +67,7 @@ public class IngredientController {
      * Bulk update many ingredients at once
      */
     @PutMapping
-    @PreAuthorize("hasAnyRole('STAFF', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('STAFF')")
     public ResponseEntity<?> updateIngredients ( @RequestBody final IngredientDto[] ingredientDtos ) {
         try {
             final IngredientDto[] updatedIngredientDtos = ingredientService.updateMultipleIngredients( List.of( ingredientDtos ) );
@@ -85,7 +85,7 @@ public class IngredientController {
      * @return the deleted ingredient
      */
     @DeleteMapping ( "/{type}" )
-    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
+    @PreAuthorize("hasAnyRole('STAFF')")
     public ResponseEntity<?> deleteIngredientByType ( @PathVariable final String type ) {
         try {
             ingredientService.deleteIngredientByIngredientType( type );

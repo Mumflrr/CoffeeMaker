@@ -101,14 +101,14 @@ public class RecipeController {
      *         does not exist
      */
     @DeleteMapping ( "{id}" )
-    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
+    @PreAuthorize("hasAnyRole('STAFF')")
     public ResponseEntity<String> deleteRecipe ( @PathVariable ( "id" ) final Long recipeId ) {
         recipeService.deleteRecipe( recipeId );
         return ResponseEntity.ok( "Recipe deleted successfully." );
     }
 
     @PutMapping ( "{id}" )
-    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
+    @PreAuthorize("hasAnyRole( 'STAFF')")
     public ResponseEntity< ? > updateRecipe ( @PathVariable ( "id" ) final Long id,
             @RequestBody final RecipeDto recipeDto ) {
 

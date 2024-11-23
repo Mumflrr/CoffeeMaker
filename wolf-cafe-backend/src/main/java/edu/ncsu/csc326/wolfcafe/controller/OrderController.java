@@ -29,7 +29,7 @@ public class OrderController {
     private final OrderService orderService;
 
     @PostMapping("/{customerId}")
-    @PreAuthorize("hasAnyRole('CUSTOMER', 'STAFF', 'ADMIN')")
+    @PreAuthorize("hasRole('CUSTOMER')")
     public ResponseEntity<?> createOrder(@PathVariable Long customerId, @RequestBody List<Long> recipeIds) {
         try {
             OrderDto orderDto = orderService.createOrder(customerId, recipeIds);
