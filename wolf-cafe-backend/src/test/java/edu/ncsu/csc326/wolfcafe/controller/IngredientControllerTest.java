@@ -80,7 +80,7 @@ public class IngredientControllerTest {
 
     @Test
     @Transactional
-    @WithMockUser(username = "admin", roles = "ADMIN")
+    @WithMockUser(username = "staff", roles = "STAFF")
     void testUpdateIngredient () throws Exception {
         final IngredientDto ingredient1 = new IngredientDto( "Coffee", 5 );
 

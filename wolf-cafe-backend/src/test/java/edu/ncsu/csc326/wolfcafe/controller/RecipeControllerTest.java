@@ -68,7 +68,7 @@ public class RecipeControllerTest {
      */
     @Test
     @Transactional
-    @WithMockUser(username = "admin", roles = "ADMIN")
+    @WithMockUser(username = "admin", roles = {"ADMIN", "STAFF"})
     public void testCreateRecipe () throws Exception {
         final RecipeDto recipeDto = new RecipeDto( 0L, "Mocha", 200 );
 
@@ -115,7 +115,7 @@ public class RecipeControllerTest {
      */
     @Test
     @Transactional
-    @WithMockUser(username = "admin", roles = "ADMIN")
+    @WithMockUser(username = "staff", roles = {"ADMIN", "STAFF"})
     public void testGetRecipes () throws Exception {
         final RecipeDto recipeDto = new RecipeDto( 0L, "Mocha", 200 );
 
@@ -219,7 +219,7 @@ public class RecipeControllerTest {
      */
     @Test
     // @Transactional
-    @WithMockUser(username = "admin", roles = "ADMIN")
+    @WithMockUser(username = "admin", roles = {"ADMIN", "STAFF"})
     public void testDeleteRecipe () throws Exception {
         final RecipeDto recipeDto = new RecipeDto( 0L, "Mocha", 200 );
 
@@ -244,4 +244,5 @@ public class RecipeControllerTest {
 
         assertFalse( recipeList.contains( "Mocha" ) );
     }
+   
 }
