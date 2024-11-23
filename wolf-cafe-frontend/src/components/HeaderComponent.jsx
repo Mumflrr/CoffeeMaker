@@ -252,9 +252,6 @@ const HeaderComponent = () => {
         return (
           <ul className='navbar-nav'>
             <li className='nav-item'>
-              <NavLink to='/makerecipes' className='nav-link'>Order Items</NavLink>
-            </li>
-            <li className='nav-item'>
               <NavLink to='/dashboard' className='nav-link'>Admin Dashboard</NavLink>
             </li>
           </ul>
@@ -262,9 +259,6 @@ const HeaderComponent = () => {
       case 'ROLE_STAFF':
         return (
           <ul className='navbar-nav'>
-            <li className='nav-item'>
-              <NavLink to='/makerecipes' className='nav-link'>Order Items</NavLink>
-            </li>
             <li className='nav-item'>
               <NavLink to='/order-fulfillment' className='nav-link'>FullFill Orders</NavLink>
             </li>
