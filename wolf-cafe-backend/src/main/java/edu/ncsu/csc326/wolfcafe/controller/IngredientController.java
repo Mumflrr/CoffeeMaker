@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -30,12 +31,14 @@ public class IngredientController {
     private IngredientService ingredientService;
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('STAFF')")
     public ResponseEntity<?> getIngredients () {
         final List<IngredientDto> ingredientDtos = ingredientService.getAllIngredients();
         return ResponseEntity.ok( ingredientDtos );
     }
   
     @PostMapping
+    @PreAuthorize("hasAnyRole('STAFF')")
     public ResponseEntity<?> createIngredient ( @RequestBody final IngredientDto ingredientDto ) {
         try {
             final IngredientDto savedIngredientDto = ingredientService.createIngredient( ingredientDto );
@@ -48,6 +51,7 @@ public class IngredientController {
     }
 
     @PutMapping ( "/{type}" )
+    @PreAuthorize("hasAnyRole('STAFF')")
     public ResponseEntity<?> updateIngredientByType ( @PathVariable final String type, @RequestBody final IngredientDto ingredientDto ) {
         try {
             final IngredientDto updatedIngredientDto = ingredientService.updateIngredientByIngredientType( type, ingredientDto );
@@ -63,6 +67,7 @@ public class IngredientController {
      * Bulk update many ingredients at once
      */
     @PutMapping
+    @PreAuthorize("hasAnyRole('STAFF')")
     public ResponseEntity<?> updateIngredients ( @RequestBody final IngredientDto[] ingredientDtos ) {
         try {
             final IngredientDto[] updatedIngredientDtos = ingredientService.updateMultipleIngredients( List.of( ingredientDtos ) );
@@ -80,6 +85,7 @@ public class IngredientController {
      * @return the deleted ingredient
      */
     @DeleteMapping ( "/{type}" )
+    @PreAuthorize("hasAnyRole('STAFF')")
     public ResponseEntity<?> deleteIngredientByType ( @PathVariable final String type ) {
         try {
             ingredientService.deleteIngredientByIngredientType( type );

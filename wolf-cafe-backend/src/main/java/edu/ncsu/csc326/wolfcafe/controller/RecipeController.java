@@ -6,6 +6,7 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -39,6 +40,7 @@ public class RecipeController {
      * @return JSON representation of all recipes
      */
     @GetMapping
+    @PreAuthorize("hasAnyRole('STAFF', 'CUSTOMER')")
     public List<RecipeDto> getRecipes () {
         return recipeService.getAllRecipes();
     }
@@ -52,6 +54,7 @@ public class RecipeController {
      * @return response to the request
      */
     @GetMapping ( "{name}" )
+    @PreAuthorize("hasRole('STAFF')")
     public ResponseEntity<RecipeDto> getRecipe ( @PathVariable ( "name" ) final String name ) {
         final RecipeDto recipeDto = recipeService.getRecipeByName( name );
         return ResponseEntity.ok( recipeDto );
@@ -66,6 +69,7 @@ public class RecipeController {
      *         the inventory, or an error if it could not be
      */
     @PostMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public ResponseEntity<RecipeDto> createRecipe ( @RequestBody final RecipeDto recipeDto ) {
         if ( recipeService.isDuplicateName( recipeDto.getName() ) ) {
             return new ResponseEntity<>( recipeDto, HttpStatus.CONFLICT );
@@ -97,12 +101,14 @@ public class RecipeController {
      *         does not exist
      */
     @DeleteMapping ( "{id}" )
+    @PreAuthorize("hasAnyRole('STAFF')")
     public ResponseEntity<String> deleteRecipe ( @PathVariable ( "id" ) final Long recipeId ) {
         recipeService.deleteRecipe( recipeId );
         return ResponseEntity.ok( "Recipe deleted successfully." );
     }
 
     @PutMapping ( "{id}" )
+    @PreAuthorize("hasAnyRole( 'STAFF')")
     public ResponseEntity< ? > updateRecipe ( @PathVariable ( "id" ) final Long id,
             @RequestBody final RecipeDto recipeDto ) {
 

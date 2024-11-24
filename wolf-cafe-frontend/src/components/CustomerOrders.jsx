@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { getCustomerOrders } from '../services/OrderService';
+import { getCustomerOrders, pickUpOrder } from '../services/OrderService';
 
 const CustomerOrders = () => {
   const [orders, setOrders] = useState([]);
@@ -15,14 +15,32 @@ const CustomerOrders = () => {
       });
   }, []);
 
+  const handlePickUpOrder = orderId => {
+    pickUpOrder(orderId)
+      .then(() => {
+        getCustomerOrders()
+          .then(response => {
+            setOrders(response.data);
+          })
+          .catch(error => {
+            console.error('There was an error fetching the orders!', error);
+          });
+      })
+      .catch(error => {
+        console.error('There was an error picking up the order!', error);
+      });
+  }
+
   const getOrderStatusColor = status => {
     switch (status) {
       case 'PENDING':
         return 'bg-warning text-dark';
       case 'FULFILLED':
         return 'bg-success text-white';
-      default:
+      case 'PICKED_UP':
         return 'bg-secondary text-white';
+      default:
+        return 'bg-danger text-white';
     }
   }
 
@@ -44,7 +62,20 @@ const CustomerOrders = () => {
               <td>{order.id}</td>
               <td>{order.items.map(item => item.name).join(', ')}</td>
               <td>${order.total?.toFixed(2)}</td>
-              <td className={getOrderStatusColor(order.status)}>{order.status}</td>
+              <td className={getOrderStatusColor(order.status)}>
+                {order.status === 'FULFILLED' ? (
+                  <button
+                    onClick={() => handlePickUpOrder(order.id)}
+                    className="btn w-100 h-full text-white"
+                    onMouseEnter={e => e.target.textContent = 'Pick Up'}
+                    onMouseLeave={e => e.target.textContent = 'Fulfilled'}
+                  >
+                    Fulfilled
+                  </button>
+                ) : (
+                  order.status === 'PICKED_UP' ? 'Picked Up' : 'Pending'
+                )}
+              </td>
             </tr>
           ))}
         </tbody>

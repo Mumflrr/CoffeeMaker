@@ -41,7 +41,7 @@ public class IngredientControllerTest {
     
     @Test
     @Transactional
-    @WithMockUser(username = "admin", roles = "ADMIN")
+    @WithMockUser(username = "staff", roles = "STAFF")
     void testCreateIngredient () throws Exception {
         final IngredientDto ingredient1 = new IngredientDto( "Coffee", 5 );
 
@@ -53,7 +53,7 @@ public class IngredientControllerTest {
 
     @Test
     @Transactional
-    @WithMockUser(username = "admin", roles = "ADMIN")
+    @WithMockUser(username = "staff", roles = "STAFF")
     void testCreateIngredientWithInvalidAmount () throws Exception {
         final IngredientDto ingredient1 = new IngredientDto( "Coffee", -5 );
 
@@ -64,7 +64,7 @@ public class IngredientControllerTest {
 
     @Test
     @Transactional
-    @WithMockUser(username = "admin", roles = "ADMIN")
+    @WithMockUser(username = "staff", roles = "STAFF")
     void testCreatingDuplicateIngredient () throws Exception {
         final IngredientDto ingredient1 = new IngredientDto( "Coffee", 5 );
 
@@ -80,7 +80,7 @@ public class IngredientControllerTest {
 
     @Test
     @Transactional
-    @WithMockUser(username = "admin", roles = "ADMIN")
+    @WithMockUser(username = "staff", roles = "STAFF")
     void testUpdateIngredient () throws Exception {
         final IngredientDto ingredient1 = new IngredientDto( "Coffee", 5 );
 
@@ -96,7 +96,7 @@ public class IngredientControllerTest {
 
     @Test
     @Transactional
-    @WithMockUser(username = "admin", roles = "ADMIN")
+    @WithMockUser(username = "staff", roles = "STAFF")
     void testUpdateIngredientWithInvalidAmount () throws Exception {
         final IngredientDto ingredient1 = new IngredientDto( "Coffee", 5 );
 
@@ -111,7 +111,7 @@ public class IngredientControllerTest {
 
     @Test
     @Transactional
-    @WithMockUser(username = "admin", roles = "ADMIN")
+    @WithMockUser(username = "staff", roles = "STAFF")
     void testUpdateNonExistingIngredient () throws Exception {
         final IngredientDto updatedIngredient = new IngredientDto( "Coffee", 10 );
 
@@ -122,7 +122,7 @@ public class IngredientControllerTest {
 
     @Test
     @Transactional
-    @WithMockUser(username = "admin", roles = "ADMIN")
+    @WithMockUser(username = "staff", roles = "STAFF")
     void testUpdateMultipleIngredients () throws Exception {
         final IngredientDto ingredient1 = new IngredientDto( "Coffee", 5 );
         final IngredientDto ingredient2 = new IngredientDto( "Milk", 10 );
@@ -142,7 +142,7 @@ public class IngredientControllerTest {
 
     @Test
     @Transactional
-    @WithMockUser(username = "admin", roles = "ADMIN")
+    @WithMockUser(username = "staff", roles = "STAFF")
     void testUpdateMultipleIngredientsWithInvalidAmount () throws Exception {
         final IngredientDto ingredient1 = new IngredientDto( "Coffee", 5 );
         final IngredientDto ingredient2 = new IngredientDto( "Milk", 10 );
@@ -160,7 +160,7 @@ public class IngredientControllerTest {
 
     @Test
     @Transactional
-    @WithMockUser(username = "admin", roles = "ADMIN")
+    @WithMockUser(username = "staff", roles = "STAFF")
     void testUpdateMultipleIngredientsWithNonExistingIngredient () throws Exception {
         final IngredientDto ingredient1 = new IngredientDto( "Coffee", 5 );
 
@@ -176,7 +176,7 @@ public class IngredientControllerTest {
 
     @Test
     @Transactional
-    @WithMockUser(username = "admin", roles = "ADMIN")
+    @WithMockUser(username = "staff", roles = "STAFF")
     void testGetIngredients () throws Exception {
         final IngredientDto ingredient1 = new IngredientDto( "Coffee", 5 );
         final IngredientDto ingredient2 = new IngredientDto( "Milk", 10 );
@@ -191,7 +191,7 @@ public class IngredientControllerTest {
 
     @Test
     @Transactional
-    @WithMockUser(username = "admin", roles = "ADMIN")
+    @WithMockUser(username = "staff", roles = "STAFF")
     void testDeleteIngredient () throws Exception {
         final IngredientDto ingredient1 = new IngredientDto( "Coffee", 5 );
 
@@ -205,7 +205,7 @@ public class IngredientControllerTest {
 
     @Test
     @Transactional
-    @WithMockUser(username = "admin", roles = "ADMIN")
+    @WithMockUser(username = "staff", roles = "STAFF")
     void testDeleteNonExistingIngredient () throws Exception {
         mvc.perform( delete( "/api/ingredients/Coffee" ).accept( MediaType.APPLICATION_JSON ) ).andExpect( status().isNotFound() );
     }

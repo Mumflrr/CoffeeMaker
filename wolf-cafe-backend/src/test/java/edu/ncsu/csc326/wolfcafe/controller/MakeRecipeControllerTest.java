@@ -45,7 +45,7 @@ public class MakeRecipeControllerTest {
 
 
   @Test
-  @WithMockUser(username = "admin", roles = "ADMIN")
+  @WithMockUser(username = "staff", roles = "STAFF")
   public void testMakeRecipe() throws Exception {
     IngredientDto ingredientDto = new IngredientDto("Coffee", 100);
     ingredientRepository.save(IngredientMapper.mapToIngredient(ingredientDto));
@@ -61,7 +61,7 @@ public class MakeRecipeControllerTest {
   }
 
   @Test
-  @WithMockUser(username = "admin", roles = "ADMIN")
+  @WithMockUser(username = "staff", roles = "STAFF")
   public void testMakeRecipeNotFound() throws Exception {
     mockMvc.perform(post("/api/makerecipe/MakeRecipeTest")
         .contentType(MediaType.APPLICATION_JSON)
@@ -70,7 +70,7 @@ public class MakeRecipeControllerTest {
   }
 
   @Test
-  @WithMockUser(username = "admin", roles = "ADMIN")
+  @WithMockUser(username = "staff", roles = "STAFF")
   public void testMakeRecipeNotEnoughPaid() throws Exception {
     IngredientDto ingredientDto = new IngredientDto("Coffee", 100);
     ingredientRepository.save(IngredientMapper.mapToIngredient(ingredientDto));
@@ -86,7 +86,7 @@ public class MakeRecipeControllerTest {
   }
 
   @Test
-  @WithMockUser(username = "admin", roles = "ADMIN")
+  @WithMockUser(username = "staff", roles = "STAFF")
   public void testMakeRecipeNotEnoughIngredients() throws Exception {
     IngredientDto ingredientDto = new IngredientDto("Coffee", 0);
     ingredientRepository.save(IngredientMapper.mapToIngredient(ingredientDto));
